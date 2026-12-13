@@ -1,123 +1,187 @@
-# PeakCut
+# PeakCut Enhanced
 
-Turn long videos and live streams into captioned vertical clips, ready to post. Free and open source: run it on
-your own computer or server, with your own AI key.
+Turn long videos, live streams and gaming streams into captioned vertical clips, ready to post. Free and open
+source: it runs on your own computer or server, with your own AI key.
 
-Paste a YouTube, Twitch or Kick link (or upload a file) and PeakCut finds the moments worth clipping, cuts them to
-9:16, adds word-by-word captions and a hook, and can post them to your connected accounts. It can also record a
-creator's live stream and clip the highlights while the stream is still running.
+Paste a YouTube, Twitch or Kick link, or upload a file. PeakCut Enhanced finds the moments worth clipping, cuts
+them to 9:16, adds word-by-word captions and a heading, and can post them to your connected accounts. Then you can
+polish each clip in a full editor: sound effects on a big timeline, professional thumbnails, gameplay under the
+clip, and more.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [The clip editor](#the-clip-editor)
+- [Quick start](#quick-start)
+- [Choose your AI](#choose-your-ai)
+- [Settings](#settings)
+- [Where your videos and clips are kept](#where-your-videos-and-clips-are-kept)
+- [Updating](#updating)
+- [Running it on a server](#running-it-on-a-server)
+- [How it is built](#how-it-is-built)
+- [Tests](#tests)
+- [Security](#security)
+- [Using it responsibly](#using-it-responsibly)
+- [Licence](#licence)
 
 ## What it does
 
-- **Clips from any video.** Transcribes the audio, asks an AI which moments would hold a stranger's attention, and
-  renders each one with captions in one of three styles.
-- **Twitch clips into shorts.** Paste a Twitch (or Kick) clip link, or upload a clip you downloaded, and the whole
-  clip becomes one vertical short: the streamer's webcam on top, the game below, a heading between them and
-  word-by-word captions. Nothing is cut out of it. Under **Options, What to make** you can also choose **Just
-  download** to keep the clip exactly as it is, and every short made from a link keeps the untouched original to
-  download beside it.
-- **IRL on top, gameplay below.** Pick the layout **IRL + gameplay**: the clip plays in the top half and a
-  gameplay video of your own (Subway Surfers, parkour...) plays in the bottom half with its sound off. Add gameplay
-  videos from that layout's note in Options, or in a clip's editor, where you can also pick which one a clip uses,
-  drag and zoom the picture to choose what shows on top (zoomed out, the edges are filled with blur), and drag a
-  window exactly as long as the clip along the gameplay video to choose which part of it plays. **Gameplay speed**
-  plays the gameplay video at 0.5x to 2x; the clip and its sound are not changed.
-- **New in the clip editor** (each shows a small orange **New** tag until you first use it):
-  - **Follow the person** (IRL + gameplay and Fill screen layouts): the frame glides along with whoever is in its
-    middle as they move.
-  - **Blur something**: drag a box over a face, a sign or a phone number; it follows what it covers.
-  - **Live look**: a button over the video shows the heading and captions drawn live as you type, and you can drag
-    either one up or down.
-  - **Ideas** next to Big text: three headings written by the AI to pick from.
-  - **Sound effects** (its own window, opened from the editor): 47 sounds made by PeakCut itself (booms, air horn,
-    sad trombone, record scratch, ka-ching, crickets, level up and more, nothing to license), plus any sound files
-    of your own. Drag them onto a big timeline of the clip, move them, set how loud each is, and hear them with
-    the clip before saving.
-  - **Thumbnail maker** under Post it: picks the strongest moments of the clip, then builds a thumbnail in one of
-    six styles (Big words, Banner, Spotlight, Framed, Before and after, Clean) with a colour, an emoji and an
-    arrow, wide for YouTube (1280 × 720) or tall for Shorts, TikTok and Reels covers. The AI can suggest the words.
-  - **Earlier versions**: re-making a clip keeps the last three versions, to play or go back to.
-  - The **Trim** strip shows the sound under its pictures, so loud and quiet parts can be seen.
-  - **Reaction stickers** in Pro editing, Text: LOL, NO WAY, SHEESH… with an emoji and a pop sound.
-  - On the overview page, **Best times to post**, worked out from your posted clips' views (a common starting point
-    until six of them have views).
-- **Extras, when you want them.** Under **Options, Extras**, or for one clip in its editor: emoji on key words,
-  a quick zoom on the loudest moments (on the webcam in the facecam-on-top layout), and cutting out dead air
-  (pauses where nobody talks and nothing loud happens). All three are off unless you switch them on.
-- **Pro editing.** Under **Options, Pro editing**, or per clip in its editor, each off unless switched on:
-  hide jump cuts, slow motion on the big moment, shake and flash on impact, captions that react to the voice
-  (shouted words bigger and shaking), callouts like WAIT FOR IT with an arrow, sound effects (whoosh, boom,
-  riser; made by PeakCut itself, nothing to license), voice clean-up, bleeped swearing, a cold open (the best
-  line first; once the clip is made it shows in blue on the Trim strip, where you can move it), a seamless loop, a progress bar, an end card, and a colour look (Vibrant, Cinematic, Auto fix).
-- **Top quality.** Keeps a clip as sharp as its original: the best download there is (up to 4K), the clip's own
-  frame rate (60 fps stays 60), the sharpest resizing and a finer encode. On by itself for Twitch and Kick clip
-  links; a clip takes about two to three times longer to make.
-- **Fix it by hand.** In a clip's editor, **Fix caption words** lets you type over anything misheard, and the
-  **Trim** strip lets you drag the start and end of a clip on pictures of the video. **Cut out a part** skips
-  a stretch in the middle (add as many as you like), and **Preview** makes a quick, smaller draft with your
-  changes before you re-make the clip.
-- **Live clipping.** Records a stream into a rolling buffer and clips as it happens, using loudness, chat activity
-  and the transcript.
-- **Workspaces per creator.** Channels, clip settings, posting rules and an activity log for each creator you clip.
-- **Posting.** Connect YouTube, Instagram and TikTok in one click, then queue or auto-post finished clips, with
-  spacing and daily caps (see [DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok) for the one-time setup).
-- **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server, switch accounts on
-  (`PEAKCUT_ACCOUNTS=1`) for email or Google sign-in and an admin dashboard.
-- **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a local model through Ollama, or anything that
-  speaks the OpenAI chat format. No key at all also works: clips are then picked by loudness.
+- **Clips from any video.** It turns the speech into text on your own machine, asks the AI which moments would hold
+  a stranger's attention, and makes each one into a vertical clip with captions in one of three styles (Bounce,
+  Hype, Clean).
+- **Twitch and Kick clips into shorts.** Paste a clip link, or upload a clip you downloaded, and the whole clip
+  becomes one short: the streamer's webcam on top, the game below, a heading between them and word-by-word
+  captions. Choose **Just download** under **Options, What to make** to keep a clip exactly as it is.
+- **Gaming streams.** It recognises 23 games by name (GTA VI, Fortnite, Minecraft, Valorant and more) and looks for
+  the moments that matter in them: a play, a death, a jump scare, a glitch, or the streamer's reaction. It finds
+  the streamer's webcam by itself and adds the game's hashtags. See [GAMING.md](GAMING.md).
+- **Six layouts.** Full frame with blurred fill, zoomed in, fill the screen, gameplay with the facecam in the corner,
+  facecam on top with gameplay below, and **IRL + gameplay**. That last one plays the clip in the top half and a
+  gameplay video of your own (Subway Surfers, parkour…) in the bottom half, with its sound off.
+- **Live clipping.** It records a live stream and clips the highlights while the stream is still running, using
+  loudness, chat activity and what is said.
+- **Hindi and Urdu in Roman letters.** Hindi and Urdu speech is captioned in Roman letters, the way people type it
+  in chats ("yaar kya hai").
+- **Workspaces per creator.** Each creator you clip has their own channels, clip settings, posting rules and
+  activity log.
+- **Posting.** Connect YouTube, Instagram and TikTok, then queue finished clips or post them automatically, with
+  spacing and daily limits. The one-time setup is in
+  [DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok). The overview page shows the **best times to
+  post**, worked out from your own clips' views.
+- **Top quality.** A clip can keep the full sharpness of its original: the best download there is (up to 4K), its
+  own frame rate (60 fps stays 60) and a finer encode. This is on by itself for Twitch and Kick clip links. Making a
+  clip this way takes two to three times longer.
+- **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a model on your own machine through Ollama, or
+  any service that speaks the OpenAI chat format. With no AI at all it still works: clips are then picked by how
+  loud the moments are.
+- **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server you can turn
+  accounts on, with email or Google sign-in and an admin dashboard.
+
+## The clip editor
+
+Open any finished clip to change it, then press **Save and re-make**. New features show a small orange **New**
+tag until you first use them.
+
+**Sound effects.** This opens a separate large window with the clip, a full-width timeline and a list of sounds.
+
+- There are 47 sound effects, in six groups: Hits, Funny, Moves, Game, Alerts and Drama. They include boom, air
+  horn, sad trombone, record scratch, ka-ching, crickets, level up and dun dun dunnn. PeakCut Enhanced makes every
+  one of them itself, so there is nothing to license and nothing that can be copyright-claimed.
+- Add your own sound files under **Yours**: mp3, wav, ogg or m4a, up to 15 seconds each.
+- Drag a sound onto the timeline, or press **+** to put it where the orange line is. Zoom in to place it exactly,
+  drag it to move it, and set how loud each one is.
+- Press **Play** to hear the sounds with the clip before anything is re-made.
+
+**Thumbnail maker.** You'll find it under **Post it**.
+
+- It picks the strongest moments of the clip, judging how sharp, bright, colourful and loud each one is. You can
+  also choose any moment yourself, and click the person the thumbnail is about.
+- There are six styles: Big words, Banner, Spotlight, Framed, Before and after, and Clean. Each comes in two
+  shapes: wide for YouTube (1280 × 720), and tall for Shorts, TikTok and Reels (1080 × 1920).
+- Big outlined words, with any word in a colour. You can add an emoji sticker and an arrow pointing at the person.
+  The AI can suggest the words.
+- Press **Download thumbnail** to save it.
+
+**Gameplay under the clip** (the IRL + gameplay layout):
+
+- Pick which gameplay video plays and drag a window along it to choose which part.
+- **Gameplay speed** plays it at 0.5× to 2×. Only the gameplay changes; the clip and its sound stay as they are.
+- Drag and zoom the picture on top to choose what shows. **Follow the person** makes the frame glide along with
+  whoever is in the middle of it.
+
+**Text and captions**
+
+- **Fix caption words** lets you type over anything misheard. You can also find and replace, and put an emoji on
+  any word.
+- **Live look** shows the heading and captions drawn on the clip as you type. Drag either one up or down.
+- **Ideas** next to the heading gives you three headings written by the AI.
+- **Reaction stickers**: LOL, NO WAY, SHEESH and others, each with an emoji and a pop sound.
+
+**Cutting**
+
+- The **Trim** strip shows pictures of the video with its sound wave underneath, so you can see loud and quiet parts.
+  Drag the start and end of the clip there.
+- **Cut out a part** skips a stretch in the middle; you can add as many as you like.
+- **Preview** makes a quick, smaller draft of your changes before you re-make the clip.
+
+**Pro editing.** Each of these is off unless you switch it on, for one clip or for all of them under **Options**:
+
+- emoji on key words, a quick zoom on the loudest moments, and cutting out dead air
+- hiding jump cuts, slow motion on the big moment, and shake and flash on impact
+- captions that react to the voice, and callouts like WAIT FOR IT
+- built-in sound effects, voice clean-up and bleeped swearing
+- a cold open (the best line first, which you can move on the Trim strip)
+- a seamless loop, a progress bar, an end card, and a colour look (Vibrant, Cinematic, Auto fix)
+
+**Also in the editor**
+
+- **Blur something.** Drag a box over a face, a sign or a phone number; the blur follows what it covers.
+- **Earlier versions.** Re-making a clip keeps the last three versions, to play or go back to.
 
 ## Quick start
 
-You need Python 3.10 or newer and `ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On a Mac: `brew install ffmpeg`.
-On Linux: `sudo apt install ffmpeg`. PeakCut finds it by itself and tells you in the dashboard if it is missing.
+**1. Install Python and ffmpeg.** You need Python 3.10 or newer and `ffmpeg`.
 
-Put PeakCut in a short folder that stays put: `C:\peakcut` on Windows, `~/peakcut` on a Mac or Linux. Not inside a
-temporary folder or an AI assistant's workspace: those get cleaned up, and on Windows a folder that deep stops the
-speech model from loading (Windows can't open files whose full path is over 260 characters). If an AI assistant
-installs it for you, it should ask you where to put it first ([AGENTS.md](AGENTS.md) tells it to).
+- Windows: `winget install Gyan.FFmpeg`
+- Mac: `brew install ffmpeg`
+- Linux: `sudo apt install ffmpeg`
 
-On Windows:
+PeakCut Enhanced finds ffmpeg by itself, and the dashboard tells you if it is missing.
+
+**2. Choose a folder.** Put PeakCut Enhanced in a short folder that stays put: `C:\peakcut` on Windows, or
+`~/peakcut` on a Mac or Linux.
+
+- Don't use a temporary folder or an AI assistant's workspace, because those get cleaned up.
+- On Windows, a folder buried deep stops the speech model from loading, because Windows can't open files whose
+  full path is over 260 characters.
+
+If an AI assistant installs it for you, it should ask you where to put it first ([AGENTS.md](AGENTS.md) tells it to).
+
+**3. Install it.** On Windows:
 
 ```bash
-git clone <this repository> C:\peakcut
-```
-
-```bash
+git clone https://github.com/magsihassan/peakcut-enhanced.git C:\peakcut
 cd C:\peakcut
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 On a Mac or Linux:
 
 ```bash
-git clone <this repository> ~/peakcut
-```
-
-```bash
+git clone https://github.com/magsihassan/peakcut-enhanced.git ~/peakcut
 cd ~/peakcut
-```
-
-```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Start the server:
+**4. Start it.** On Windows, double-click `start.bat`. Anywhere, you can run this inside the activated `.venv`:
 
 ```bash
 python -m studio.server
 ```
 
-The first start downloads the speech model by itself (about 480 MB, once).
+The first start downloads the speech model by itself (about 480 MB, once). To download it ahead of time, run
+`python -m studio.fetch_model`.
 
-Open http://127.0.0.1:8765. There is no sign-in: it opens straight into the dashboard. Go to **Settings, AI**, choose
-your AI service, paste your key and press **Save and test** (see [Choose your AI](#choose-your-ai)).
+**5. Open it.** Go to http://127.0.0.1:8765. There is no sign-in; it opens straight into the dashboard. Go to
+**Settings, AI**, choose your AI service, paste your key and press **Save and test** (see
+[Choose your AI](#choose-your-ai)).
 
 ## Choose your AI
 
-PeakCut needs a chat model that can return JSON. The easy way is in the dashboard: **Settings, AI**. Pick the
-service, paste your key, press **Find models** to choose from the service's own list, then **Save and test**. The
-key is kept in the data folder on your machine and is never shown again.
+PeakCut Enhanced needs a chat model that can answer in JSON. The easy way to set it up is in the dashboard, under
+**Settings, AI**:
 
-If you prefer a file (or run a server), the same three things can go in `.env`. What is saved in the dashboard wins:
+1. Pick the service and paste your key.
+2. Press **Find models** to choose from the service's own list.
+3. Press **Save and test**.
+
+The key is kept in the data folder on your machine and is never shown again.
+
+You can also put the same three settings in a `.env` file; what is saved in the dashboard wins:
 
 ```ini
 PEAKCUT_AI_PROVIDER=gemini
@@ -136,39 +200,87 @@ PEAKCUT_AI_KEY=your-key-here
 | `ollama` | A model on your own machine, no key | https://ollama.com |
 | `custom` | Any OpenAI-compatible address: also set `PEAKCUT_AI_BASE_URL` | |
 
-- `PEAKCUT_AI_MODELS` is the model id exactly as the service names it. Model names change often, so check the
-  service's current list. Several ids separated by commas are tried in order, which gives you a fallback.
-- A fast, inexpensive model is the right choice. A one-hour video is read in about four requests.
-- You pay the AI service directly for what you use. The **AI usage** page in the app shows how many requests and
-  tokens each video took.
-- Speech to text does not use the AI service. It runs on your own machine, so audio never leaves it.
+- `PEAKCUT_AI_MODELS` is the model's id exactly as the service names it. Model names change often, so check the
+  service's current list. You can give several ids separated by commas: they are tried in order, as fallbacks.
+- A fast, inexpensive model is the right choice. A one-hour video takes about four requests.
+- You pay the AI service directly for what you use. The **AI usage** page shows the requests and tokens each video
+  took.
+- Turning speech into text does not use the AI service. It runs on your own machine, so your audio never leaves it.
 
 ## Settings
 
-Everything is set through environment variables, normally in a `.env` file next to this README.
+Everything is set through environment variables, normally in a `.env` file in the PeakCut Enhanced folder.
 [`.env.example`](.env.example) lists every setting with a short explanation. The ones that matter first:
 
 | Setting | What it is for |
 |---|---|
-| `PEAKCUT_AI_PROVIDER`, `PEAKCUT_AI_MODELS`, `PEAKCUT_AI_KEY` | The AI that picks clips and writes titles (or set it in the dashboard) |
+| `PEAKCUT_AI_PROVIDER`, `PEAKCUT_AI_MODELS`, `PEAKCUT_AI_KEY` | The AI that picks clips and writes headings (or set it in the dashboard) |
 | `PEAKCUT_ACCOUNTS` | `1` makes everyone sign in. Use it on any server other people can reach |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: Sign in with Google, and connecting YouTube |
 | `PEAKCUT_SMTP_*`, `PEAKCUT_MAIL_FROM` | Optional: confirmation and password emails |
 | `PEAKCUT_DATA` | Where videos, clips and the database are kept (default `./data`) |
+| `PEAKCUT_PORT` | The port it listens on (default `8765`) |
 
-`.env`, the `secrets/` folder and all user data are ignored by git. Keep keys there, never in the code.
+Git ignores `.env`, the `secrets/` folder and all your videos and clips. Keep keys there, never in the code.
 
-## Admins
+**Admins.** This only matters with accounts switched on (`PEAKCUT_ACCOUNTS=1`). Without them, you are the owner and
+can do everything.
 
-This only matters with accounts switched on (`PEAKCUT_ACCOUNTS=1`); without them you are the owner and can do
-everything. An account is an admin only when the database says so. No email address is special in the code and no web request
-can change a role. Do it on the machine that runs PeakCut:
+- An account is an admin only when the database says so. No email address is special in the code, and no web
+  request can change who is an admin.
+- Give or take away admin rights on the machine that runs PeakCut Enhanced:
 
 ```bash
 python -m studio.admin grant you@example.com
+python -m studio.admin revoke you@example.com
+python -m studio.admin list
 ```
 
-`revoke` and `list` work the same way. The admin dashboard is at `/admin` and answers "not found" to everyone else.
+The admin dashboard is at `/admin`. To everyone else it answers "not found".
+
+## Where your videos and clips are kept
+
+Everything is kept in one folder: videos, clips, recordings, creators, gameplay videos, your own sound effects,
+settings and the speech model. By default that is the `data` folder inside PeakCut Enhanced.
+
+- **Settings, Storage** shows the folder and how much room its drive has, and opens it in one click.
+- You can move it to another drive there: choose the new folder, and everything moves the next time PeakCut
+  Enhanced starts.
+- When the drive is nearly full, it tells you and stops taking new videos until there is room.
+
+`PEAKCUT_DATA` in `.env` still works, and takes priority over the folder chosen in **Settings, Storage**.
+
+## Updating
+
+In the PeakCut Enhanced folder, with `.venv` activated:
+
+```bash
+git pull
+pip install -r requirements.txt
+```
+
+Then restart it. Your `.env`, keys, videos and clips are not touched. With Docker:
+`git pull && docker compose up -d --build`.
+
+## Running it on a server
+
+[DEPLOY.md](DEPLOY.md) walks through one server with Docker: the app, PostgreSQL, and Caddy for HTTPS. It also
+covers a server that already runs other sites, Cloudflare, and speech to text on a graphics card.
+
+```bash
+docker compose up -d --build
+```
+
+Turn accounts on (`PEAKCUT_ACCOUNTS=1`) on any server other people can reach.
+
+How it behaves when many people use it:
+
+- Each person's videos wait in their own line, and the lines take turns, so one person can't hold everyone up.
+- The server watches its own processor, memory and disk. New videos and recordings start only while there is room,
+  and continue the moment room frees up.
+- The page asks the server one small question every few seconds. When nothing has changed, the answer comes
+  straight from memory.
+- There are no limits on upload size, video length, recordings, creators or storage unless you set them in `.env`.
 
 ## How it is built
 
@@ -176,49 +288,17 @@ python -m studio.admin grant you@example.com
 |---|---|
 | `studio/` | The server: FastAPI, the clip pipeline, live recording, accounts |
 | `studio/ai.py` | The only file that talks to an AI service. Add a provider here |
-| `web/` | The pages: landing, sign-in, the app, the admin dashboard (plain HTML, CSS and JavaScript, no build step) |
+| `studio/render.py` | Cutting, layouts and captions |
+| `studio/sfx.py` | The sound effects, and people's own sound files |
+| `studio/thumbs.py` | The thumbnail maker |
+| `web/` | The pages: plain HTML, CSS and JavaScript, no build step |
 | `tests/` | Tests that run against a throwaway copy of the app |
 | `deploy/`, `Dockerfile`, `docker-compose.yml` | One-server deployment with PostgreSQL and automatic HTTPS |
 
-Video work is done with `ffmpeg` and `yt-dlp`. Speech is transcribed with `sherpa-onnx` and the Parakeet model.
-Data is kept per user: accounts in the database (SQLite on your own computer, PostgreSQL on a server), videos and
-clips in each user's own folder. [AGENTS.md](AGENTS.md) is a short map of the code for contributors and AI coding
-assistants.
-
-## Where your videos and clips are kept
-
-Everything PeakCut keeps is in one folder: videos, clips, recordings, creators, settings and the speech model. By
-default it is the `data` folder inside PeakCut. **Settings, Storage** shows the folder and how much room its drive
-has, opens it in one click, and lets you move it to another drive: choose the new folder, and PeakCut moves
-everything there the next time it starts. If the drive is nearly full, PeakCut says so and stops taking new videos
-until there is room. (`PEAKCUT_DATA` in `.env` still works and takes priority.)
-
-## Updating
-
-PeakCut checks GitHub once a minute while it runs. When a newer version is out, the dashboard shows a notice
-within a minute or two (no restart needed), with what changed
-and how to update: ask your AI coding assistant to do it (the notice has a sentence to paste), or run
-`git pull && pip install -r requirements.txt` in the PeakCut folder and restart it (with Docker:
-`git pull && docker compose up -d --build`). Your `.env`, keys and clips are not touched. Only the two commit ids
-are sent to GitHub; set `PEAKCUT_UPDATE_CHECK=0` to turn the check off.
-
-## Deploy
-
-[DEPLOY.md](DEPLOY.md) walks through a single server with Docker: the app, PostgreSQL, and Caddy for HTTPS.
-
-```bash
-docker compose up -d --build
-```
-
-## How it behaves under load
-
-- The page asks the server one small question every few seconds. When nothing has changed, the answer comes
-  straight from memory.
-- Each person's videos wait in their own line and the lines take turns, so one person cannot hold everyone up.
-- The server measures its own processor, memory and disk every second. Extra videos and recordings start only
-  while there is room, wait briefly when it is nearly full, and continue the moment it frees up.
-- There are no limits on upload size, video length, recordings, creators or storage unless you set them in
-  `.env`. Five videos can be sent at once. Request sizes are always capped, so junk can't fill the memory.
+Video work is done with `ffmpeg` and `yt-dlp`, and pictures with Pillow. Speech is turned into text with
+`sherpa-onnx` and the Parakeet model. Accounts are kept in a database: SQLite on your own computer, PostgreSQL on a
+server. Videos and clips are kept in each person's own folder. [AGENTS.md](AGENTS.md) is a short map of the code
+for contributors and AI coding assistants.
 
 ## Tests
 
@@ -226,25 +306,33 @@ docker compose up -d --build
 python tests/run.py
 ```
 
-This starts a copy of the app on a spare port with an empty temporary data folder, runs the permission, abuse and
-queue tests against it, then removes it. It needs no keys and never touches real data.
+This starts a throwaway copy of the app on a spare port, with an empty data folder. It runs every test against
+that copy, then removes it. It needs no keys and never touches your real videos or settings.
 
 ## Security
 
-- With sign-in off, PeakCut listens on this computer only (`127.0.0.1`), refuses changes sent by other websites,
-  and only answers to its own address. Do not expose it to the internet that way: turn accounts on.
-- Passwords are stored only as salted scrypt hashes. Sessions are random tokens stored hashed; cookies are HTTP-only.
-- Every route works out who is asking from the session, never from the request, so users only reach their own data.
-- Only known video sites are fetched, and text from videos is treated as data when it is shown to the AI.
-- Found a problem? Please report it privately through the repository's security advisories instead of opening a
-  public issue.
+- With sign-in off, it listens on this computer only (`127.0.0.1`), refuses changes sent by other websites, and
+  only answers to its own address. Don't put it on the internet that way: turn accounts on.
+- Passwords are stored only as salted scrypt hashes. Sessions are random tokens that are stored hashed, and the
+  cookies are HTTP-only.
+- Every request works out who is asking from the session, never from what the request says, so people only reach
+  their own videos and clips.
+- Only known video sites are fetched. Text from videos is treated as data when it is shown to the AI, so it can't
+  give the AI instructions.
+- Found a security problem? Please report it privately through the repository's **Security** tab, not in a public
+  issue.
 
 ## Using it responsibly
 
-Clip videos you made, or have permission to use. You are responsible for the rights to what you download, clip and
-post, and for following the terms of the sites you fetch from and post to.
+Clip videos you made, or have permission to use. You are responsible for the rights to what you download, clip
+and post, including any sound files you add. You are also responsible for following the terms of the sites you
+download from and post to.
 
 ## Licence
 
-[MIT](LICENSE). Caption fonts in `studio/fonts/` (Anton, Archivo Black, Poppins) are under the SIL Open Font
-License; the licence texts are in the same folder.
+[MIT](LICENSE).
+
+- The caption fonts in `studio/fonts/` (Anton, Archivo Black, Poppins) are under the SIL Open Font License; the
+  licence texts are in the same folder.
+- The emoji pictures in `studio/emoji/` are from Noto Emoji by Google, under the Apache License 2.0 (see the note
+  in that folder).

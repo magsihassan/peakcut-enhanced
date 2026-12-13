@@ -984,8 +984,8 @@ def _layout_filter(layout, fg_h, facecam=None, zoom=None, fps=None, hq=False, ca
             game_h = H - cam_h
             return (f"[0:v]fps={config.OUT_FPS},split=2[g][fc];"
                     f"[fc]crop={fw}:{fh}:{fx}:{fy}{smooth},scale={W}:{cam_h}:force_original_aspect_ratio=increase,"
-                    f"crop={W}:{cam_h}{"," + HQ_CAM_SHARPEN if hq and W * cam_h > 2.2 * fw * fh else ""}"
-                    f"{"," + _zoom_filter(zoom, W, cam_h, fps) if zoom else ""},setsar=1[cam];"
+                    f"crop={W}:{cam_h}{',' + HQ_CAM_SHARPEN if hq and W * cam_h > 2.2 * fw * fh else ''}"
+                    f"{',' + _zoom_filter(zoom, W, cam_h, fps) if zoom else ''},setsar=1[cam];"
                     f"[g]scale={W}:{game_h}:force_original_aspect_ratio=increase,crop={W}:{game_h},setsar=1[game];"
                     f"[cam][game]vstack=inputs=2[v0];")
     if layout == "gameplay" and facecam:
