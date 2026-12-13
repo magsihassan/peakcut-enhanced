@@ -20,8 +20,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from . import admin as admins
-from . import account, load
-from . import (accounts, ai, alerts, auth, config, creators, ctx, db, jobs, live, media, posting,
+from . import account, brain, load
+from . import (accounts, ai, alerts, auth, config, creators, ctx, db, gameplay, jobs, live, media, posting, sfx, thumbs,
                profiles, render, safe, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
@@ -102,7 +102,7 @@ class Gate:
             # headers claim, so nobody can fill the server's memory by posting junk (signed in or not).
             piece = method == "PUT" and path.startswith("/api/upload/")
             cap = ((min(config.MAX_UPLOAD_MB, config.UPLOAD_PART_MB) if piece else config.MAX_UPLOAD_MB) + 8) * 1024 * 1024 \
-                if path == "/api/upload" or piece else 256 * 1024
+                if path == "/api/upload" or piece else (SOUND_MB + 1) * 1024 * 1024 if path == "/api/sounds" else 256 * 1024
             try:
                 if int(req.headers.get("content-length") or 0) > cap:
                     return await deny(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB." if path == "/api/upload" else "That request is too large.")
@@ -577,7 +577,8 @@ def status(request: Request):
     return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
             "tour": not accounts.settings()["tour_done"],
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
-            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS}
+            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS,
+            "looks": render.live_look_specs()}
 
 
 # ================================================================ videos
@@ -818,7 +819,9 @@ def _up_get(upid: str) -> dict:
 @app.post("/api/upload/start")
 def upload_start(body: dict = Body(...)):
     _need_verified()
-    _job_slots()
+    for_game = body.get("for") == "gameplay"      # a gameplay video to play under clips, not a video to clip
+    if not for_game:
+        _job_slots()
     _quota()
     _throttle("upstart:" + ctx.uid(), 30, 600)
     name = re.sub(r"[^\w.\- ]", "_", Path(str(body.get("name") or "video.mp4")).name)[:120]
@@ -832,14 +835,16 @@ def upload_start(body: dict = Body(...)):
         raise HTTPException(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB.")
     if _disk.get(ctx.uid(), (0, 0))[1] + size > config.MAX_USER_GB * 1e9:
         raise HTTPException(507, "There isn't room for this file in your storage. Delete some older videos to make room.")
-    creator = str(body.get("creator") or "")
+    creator = "" if for_game else str(body.get("creator") or "")
     if creator and not creators.get(creator):
         raise HTTPException(404, "No such creator")
-    opts = body.get("options") if isinstance(body.get("options"), dict) else {}
+    opts = {} if for_game else body.get("options") if isinstance(body.get("options"), dict) else {}
     try:
         jobs.clean_options(opts)                 # refused now rather than after the whole file has been sent
     except (ValueError, TypeError):
         raise HTTPException(400, "Those options aren't valid.")
+    if for_game and len(gameplay.videos(ctx.uid())) >= gameplay.MOST:
+        raise HTTPException(400, f"You already have {gameplay.MOST} gameplay videos. Remove one first.")
     _up_sweep()
     mine = 0
     for d in _up_root().glob("up-*"):
@@ -854,7 +859,7 @@ def upload_start(body: dict = Body(...)):
     d = _up_root() / f"up-{upid}"
     d.mkdir()
     meta = {"user": ctx.uid(), "name": name, "ext": ext, "size": size, "part": part, "parts": -(-size // part),
-            "options": opts, "creator": creator, "t": time.time()}
+            "options": opts, "creator": creator, "t": time.time(), "for": "gameplay" if for_game else "clips"}
     (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     return {"id": upid, "part": part, "parts": meta["parts"]}
 
@@ -897,6 +902,8 @@ def upload_finish(upid: str):
             raise HTTPException(409, f"Piece {missing[0] + 1} of {meta['parts']} has not arrived yet.")
         if sum(p.stat().st_size for p in parts) != meta["size"]:
             raise HTTPException(400, "The pieces do not add up to the file.")
+        if meta.get("for") == "gameplay":
+            return _gameplay_finish(d, parts, meta)
         try:
             with _create_lock:
                 _job_slots()
@@ -920,6 +927,53 @@ def upload_finish(upid: str):
     return jobs.public(job)
 
 
+def _gameplay_finish(d: Path, parts: list, meta: dict):
+    """The pieces of a gameplay video joined and kept in the person's gameplay folder."""
+    joined = d / ("joined" + meta["ext"])
+    try:
+        with joined.open("wb") as out:
+            for p in parts:
+                with p.open("rb") as src:
+                    shutil.copyfileobj(src, out, 4 * 1024 * 1024)
+        name = gameplay.add(ctx.uid(), joined, meta["name"])
+    except OSError:
+        raise HTTPException(507, "There wasn't room to save this file. Delete some older videos and try again.")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    _disk.pop(ctx.uid(), None)
+    ctx.bump()
+    return {"name": name, "videos": gameplay.videos(ctx.uid())}
+
+
+@app.get("/api/gameplay")
+def gameplay_list():
+    """The gameplay videos this person can put under a clip."""
+    return {"videos": gameplay.videos(ctx.uid())}
+
+
+@app.get("/api/gameplay/{name}/strip")
+def gameplay_strip(name: str):
+    """Pictures across a gameplay video, to choose which part of it plays under a clip. Its length is sent along."""
+    try:
+        f, seconds = gameplay.strip(ctx.uid(), name)
+    except FileNotFoundError:
+        raise HTTPException(404, "No such gameplay video")
+    except Exception:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't take pictures from this gameplay video.")
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300", "X-Length": f"{seconds:.2f}"})
+
+
+@app.delete("/api/gameplay/{name}")
+def gameplay_remove(name: str):
+    if not gameplay.remove(ctx.uid(), name):
+        raise HTTPException(404, "No such gameplay video")
+    _disk.pop(ctx.uid(), None)
+    ctx.bump()
+    return {"videos": gameplay.videos(ctx.uid())}
+
+
 @app.delete("/api/upload/{upid}")
 def upload_cancel(upid: str):
     _up_get(upid)
@@ -941,6 +995,302 @@ def rerender(jid: str, cid: str, body: dict = Body(...)):
     except (ValueError, TypeError) as e:
         raise HTTPException(400, str(e))
     return jobs.public(job)
+
+
+# ---------------------------------------------------------------- new: versions, the sound wave, headings, cover
+def _clip_or_404(jid: str, cid: str):
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    return job, clip
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/versions/{v}/restore")
+def clip_restore(jid: str, cid: str, v: int):
+    """Go back to an earlier version of a clip."""
+    job, _clip = _clip_or_404(jid, cid)
+    try:
+        jobs.restore_version(jid, cid, v)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return jobs.public(job)
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/wave")
+def clip_wave(jid: str, cid: str):
+    """How loud the clip is across its trim strip, as a picture."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        f = jobs.wave_for(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't draw the sound of this video.")
+    return FileResponse(f, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/headings")
+def clip_headings(jid: str, cid: str):
+    """Three headings the AI suggests for a clip."""
+    job, clip = _clip_or_404(jid, cid)
+    _throttle("headings:" + ctx.uid(), 30, 600, "That's a lot of heading ideas in a short time. Wait a few minutes.")
+    try:
+        return {"headings": jobs.headings(job, clip)}
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, "The AI couldn't write headings just now: " + safe.friendly(e, 160))
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/cover-picture")
+def clip_cover_picture(jid: str, cid: str, text: str = "", download: int = 0):
+    """A cover for the clip, with its heading (or the text given) big across the top."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        f = jobs.cover_picture(job, clip, text[:80] or None)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    name = re.sub(r"[^\w\- ]", "", clip.get("title") or clip.get("hook") or "clip")[:60].strip() or "clip"
+    head = {"Cache-Control": "private, no-store"}
+    if download:
+        head["Content-Disposition"] = f'attachment; filename="{name} cover.jpg"'
+    return FileResponse(f, media_type="image/jpeg", headers=head)
+
+
+# ---------------------------------------------------------------- new: sound effects
+SOUND_MB = 20             # the biggest sound file that can be added
+
+
+@app.get("/api/sounds")
+def sounds_list():
+    """Every sound effect this person can put on a clip: the built-in ones and their own."""
+    return {"groups": list(sfx.GROUPS) + ["Yours"], "sounds": sfx.library() + sfx.own(ctx.uid()),
+            "most": sfx.OWN_MOST, "longest": sfx.OWN_LONGEST, "mb": SOUND_MB}
+
+
+@app.get("/api/sounds/{k}.wav")
+def sound_file(k: str):
+    f = sfx.file_for(ctx.uid(), k)
+    if not f:
+        raise HTTPException(404, "No such sound")
+    return FileResponse(f, media_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/sounds")
+def sound_add(file: UploadFile = File(...)):
+    """A sound file of the person's own, added to their sound effects."""
+    _throttle("sound:" + ctx.uid(), 30, 600, "That's a lot of sounds in a short time. Wait a few minutes.")
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in sfx.OWN_KINDS:
+        raise HTTPException(400, "Add a sound file: mp3, wav, ogg, m4a or flac.")
+    updir = config.TMP_DIR / "uploads"
+    updir.mkdir(exist_ok=True)
+    tmp = updir / f"{os.urandom(8).hex()}{ext}"
+    size = 0
+    try:
+        with tmp.open("wb") as f:
+            while chunk := file.file.read(1024 * 1024):
+                size += len(chunk)
+                if size > SOUND_MB * 1024 * 1024:
+                    raise HTTPException(413, f"That file is too big. The limit is {SOUND_MB} MB.")
+                f.write(chunk)
+        try:
+            item = sfx.add_own(ctx.uid(), tmp, file.filename or "My sound")
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    return {"sound": item, "sounds": sfx.own(ctx.uid())}
+
+
+@app.delete("/api/sounds/{k}")
+def sound_remove(k: str):
+    if not sfx.remove_own(ctx.uid(), k):
+        raise HTTPException(404, "No such sound")
+    return {"sounds": sfx.own(ctx.uid())}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/timeline")
+def clip_timeline(jid: str, cid: str):
+    """Pictures across the finished clip, for the Sound effects window. Its length is sent along."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        f, seconds = jobs.timeline_for(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't take pictures from this clip.")
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, no-store",
+                                                             "X-Seconds": f"{seconds:.3f}", "X-Frames": str(jobs.TL_FRAMES)})
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/timeline-wave")
+def clip_timeline_wave(jid: str, cid: str):
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        f = jobs.clip_wave_for(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't draw the sound of this clip.")
+    return FileResponse(f, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+
+# ---------------------------------------------------------------- new: the thumbnail maker
+@app.get("/api/jobs/{jid}/clips/{cid}/thumbnail/moments")
+def thumb_moments(jid: str, cid: str):
+    """The strongest moments of a clip to build a thumbnail on, and the choices the maker offers."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        at = thumbs.moments(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    jobs.save(job)
+    return {"moments": at, "start": clip["start"], "end": clip["end"], "focus": thumbs.focus_of(job, clip),
+            "styles": thumbs.STYLES, "colours": {k: "#%02x%02x%02x" % v for k, v in thumbs.COLOURS.items()},
+            "emoji": list(thumbs.EMOJI), "has_cam": bool(thumbs._cam(job, clip))}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/thumbnail/picture")
+def thumb_picture(jid: str, cid: str, t: float, small: int = 0):
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        f = thumbs.picture(job, clip, t, bool(small))
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/thumbnail")
+def thumb_make(jid: str, cid: str, body: dict = Body(...)):
+    """The thumbnail, made from the options chosen in the maker, as a picture."""
+    job, clip = _clip_or_404(jid, cid)
+    _throttle("thumb:" + ctx.uid(), 240, 600, "That's a lot of thumbnails in a short time. Wait a few minutes.")
+    try:
+        data = thumbs.make(job, clip, body)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    jobs.save(job)
+    return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/thumbnail/ideas")
+def thumb_ideas(jid: str, cid: str):
+    """Three short texts the AI suggests for a thumbnail, each with its strongest word."""
+    job, clip = _clip_or_404(jid, cid)
+    _throttle("headings:" + ctx.uid(), 30, 600, "That's a lot of ideas in a short time. Wait a few minutes.")
+    try:
+        return {"ideas": jobs.thumb_ideas(job, clip)}
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, "The AI couldn't write ideas just now: " + safe.friendly(e, 160))
+
+
+@app.get("/api/fonts/{name}")
+def caption_font(name: str):
+    """The caption fonts, so the live look in the editor uses the same letters as the clip."""
+    files = set(render.FONT_FILES.values())
+    if name not in files:
+        raise HTTPException(404, "No such font")
+    return FileResponse(Path(render.__file__).resolve().parent / "fonts" / name, media_type="font/ttf",
+                        headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/api/best-times")
+def best_times():
+    """When this person's posted clips went up and how many views each has: the page works out the best times
+    in the person's own time zone."""
+    return {"posts": posting.best_times()}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/frame")
+def clip_frame(jid: str, cid: str):
+    """A still from the video the clip is cut from, to mark the webcam on."""
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    try:
+        f = jobs.frame_for(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception:
+        raise HTTPException(422, "Couldn't take a picture from this video.")
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/preview")
+def clip_preview(jid: str, cid: str, body: dict = Body(...)):
+    """A quick, small draft of a clip with the changes in the editor, made without saving them."""
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    if job["status"] in ("queued", "running") or clip.get("status") in ("queued", "rendering"):
+        raise HTTPException(409, "This clip is still being made. Try again when it has finished.")
+    _throttle("preview:" + ctx.uid(), 30, 600, "That's a lot of previews in a short time. Wait a few minutes.")
+    try:
+        name = jobs.preview(jid, cid, body)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't make a preview: " + safe.friendly(e, 200))
+    return {"file": name, "v": int(time.time())}
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/spelling")
+def clip_spelling(jid: str, cid: str, body: dict = Body(...)):
+    """The caption words being edited, with only their spelling corrected by the AI. One word back for each word
+    sent, so nothing moves; the person sees the changes and saves them."""
+    job = _job_or_404(jid)
+    if not any(c["id"] == cid for c in job["clips"]):
+        raise HTTPException(404, "No such clip")
+    words = body.get("words")
+    if not isinstance(words, list) or not words or len(words) > brain.SPELL_MAX or not all(isinstance(w, str) for w in words):
+        raise HTTPException(400, "There are no caption words to check.")
+    if not config.ai_ready():
+        raise HTTPException(400, "Fixing spelling needs the AI. Set it up under Settings, AI.")
+    _throttle("spell:" + ctx.uid(), 20, 600, "That's a lot of spelling checks in a short time. Wait a few minutes.")
+    usage.set_context(job.get("creator"), job.get("title") or "")
+    try:
+        fixed = brain.spell_words(words, job.get("title") or "", job.get("uploader") or "", jobs._game_of(job) or "")
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(422, "Couldn't check the spelling: " + safe.friendly(e, 200))
+    return {"words": fixed, "changed": sum(a != b for a, b in zip(words, fixed))}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/words")
+def clip_words(jid: str, cid: str):
+    """The captions of a clip, word by word with their times, to correct by hand."""
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    return {"words": jobs.caption_words_for(job, clip), "edited": bool(clip.get("edited_span")),
+            "start": clip["start"], "end": clip["end"]}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/strip")
+def clip_strip(jid: str, cid: str):
+    """A row of pictures across the clip, to drag its start and end on. The seconds it covers come in headers."""
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    try:
+        f, lo, hi = jobs.strip_for(job, clip)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception:
+        raise HTTPException(422, "Couldn't take pictures from this video.")
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "no-store", "X-Strip-From": str(lo),
+                                                             "X-Strip-To": str(hi)})
 
 
 @app.delete("/api/jobs/{jid}")
@@ -1024,12 +1374,20 @@ def delete_my_account(request: Request, body: dict = Body(...)):
 
 @app.get("/media/{jid}/{name}")
 def media_file(jid: str, name: str, download: int = 0):
-    if not re.fullmatch(r"[\w\-]+\.(mp4|jpg)", name):
+    if not re.fullmatch(r"[\w\-]+(\.v\d+)?((\.look)?\.(mp4|jpg)|\.base\.m4a)", name):   # a clip, its versions, its clean picture and sound
         raise HTTPException(404)
-    f = Path(_job_or_404(jid)["dir"]) / "clips" / name
+    job = _job_or_404(jid)
+    f = Path(job["dir"]) / "clips" / name
     if not f.is_file():
         raise HTTPException(404)
-    return FileResponse(f, filename=name if download else None, headers={"Cache-Control": "private, max-age=300"})
+    save_as = name
+    if name == "original.mp4":            # the clip as it came: saved under its own title, not "original"
+        save_as = (re.sub(r"[^\w\- ]", "", job.get("title") or "").strip()[:80] or "clip") + ".mp4"
+    elif name.endswith(".mp4"):           # a finished clip: saved under its title, not "clip01"
+        clip = next((c for c in job["clips"] if c.get("file") == name), None)
+        if clip:
+            save_as = account.file_name(clip, Path(name).stem) + ".mp4"
+    return FileResponse(f, filename=save_as if download else None, headers={"Cache-Control": "private, max-age=300"})
 
 
 # ================================================================ creators and live recording

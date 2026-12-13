@@ -36,8 +36,16 @@ def delete_clip(jid: str, cid: str) -> bool:
         if name:
             (d / "clips" / Path(str(name)).name).unlink(missing_ok=True)
     for stem in {cid, Path(str(clip.get("file") or cid)).stem}:     # the captions and the notes kept beside the clip
-        for ext in ("ass", "json"):
+        for ext in ("ass", "json", "frame.jpg", "strip.jpg", "look.jpg", "wave.png", "cover-picture.jpg",
+                    "base.m4a", "tl.jpg", "cwave.png", "thumb.jpg"):
             (d / "clips" / f"{stem}.{ext}").unlink(missing_ok=True)
+    for pic in (d / "clips" / "thumbs").glob(f"{cid}-*.jpg"):      # the pictures taken for its thumbnail
+        pic.unlink(missing_ok=True)
+    for old in (d / "clips").glob(f"{cid}.v*.*"):                   # its earlier versions
+        if old.name[len(cid) + 2:].split(".")[0].isdigit():
+            old.unlink(missing_ok=True)
+    for ext in ("mp4", "jpg", "ass"):                              # the last preview of it
+        (d / "clips" / f"{jobs.preview_name(cid)}.{ext}").unlink(missing_ok=True)
     src = clip.get("src")
     if src:                                        # the piece of video fetched or recorded just for this clip
         p = Path(src)
@@ -75,6 +83,12 @@ def delete_many(job_ids: list, clip_ids: list) -> dict:
     return out
 
 
+def file_name(clip: dict, fallback: str) -> str:
+    """What a downloaded clip is called: its title (or its heading), without characters a file name can't have."""
+    text = clip.get("title") or clip.get("hook") or fallback
+    return "".join(ch if ch.isalnum() or ch in " -_" else "" for ch in str(text))[:60].strip() or fallback
+
+
 def zip_clips(clip_ids: list, limit_gb: float = 4.0) -> Path:
     """One .zip of finished clips, for downloading many at once. Clips are already compressed, so they are only
     stored, not squeezed again: making the file is as fast as copying."""
@@ -90,7 +104,7 @@ def zip_clips(clip_ids: list, limit_gb: float = 4.0) -> Path:
         total += f.stat().st_size
         if total > limit_gb * 1e9:
             raise ValueError(f"That is more than {limit_gb:g} GB of clips. Download them in smaller groups.")
-        base = "".join(ch if ch.isalnum() or ch in " -_" else "" for ch in (clip.get("title") or clip.get("hook") or cid))[:60].strip() or cid
+        base = file_name(clip, cid)
         name, n = f"{base}.mp4", 2
         while name.lower() in seen:
             name, n = f"{base} ({n}).mp4", n + 1

@@ -100,8 +100,13 @@ def on_clip_ready(job, clip):
         creators.log(c["id"], f"Queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
 
 
-def _caption(clip, creator):
-    tags = " ".join("#" + h for h in clip.get("hashtags", []))
+# How many hashtags each platform takes, from the front of the clip's list (the strongest come first). Instagram
+# takes five at most; past a handful, TikTok and YouTube treat more as noise.
+TAG_LIMIT = {"instagram": 5, "tiktok": 8, "youtube": 12}
+
+
+def _caption(clip, creator, platform=""):
+    tags = " ".join("#" + h for h in clip.get("hashtags", [])[:TAG_LIMIT.get(platform, 15)])
     return "\n\n".join(x for x in (clip.get("description", ""), tags, creator.get("post_footer", "")) if x)
 
 
@@ -116,7 +121,7 @@ def _post(p):
             raise RuntimeError("That account was disconnected.")
         path = Path(job["dir"]) / "clips" / clip["file"]
         creator = creators.get(job["creator"]) or dict(creators.DEFAULTS, name="clips")
-        title, cap = clip.get("title") or clip.get("hook") or "Clip", _caption(clip, creator)
+        title, cap = clip.get("title") or clip.get("hook") or "Clip", _caption(clip, creator, acc["platform"])
         if acc["platform"] == "youtube":
             rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []), creator["privacy"])
         elif acc["platform"] == "instagram":
@@ -184,6 +189,13 @@ def _stats():
                 pass
         _save()
         time.sleep(1800)
+
+
+def best_times() -> list:
+    """New: when each of this person's posted clips went up and how many views it has, to find the best times to
+    post. [{t, views, platform}]."""
+    return [{"t": p["posted_at"], "views": p["views"], "platform": p.get("platform") or ""}
+            for p in _mine() if p.get("status") == "posted" and p.get("posted_at") and p.get("views") is not None]
 
 
 def cancel(pid):

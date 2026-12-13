@@ -39,6 +39,8 @@ are there, and only then offer to delete the old folder. Never delete anything w
 | `studio/live.py` | Live recording and clipping |
 | `studio/transcribe.py`, `studio/asr_worker.py` | Speech to text, here or on a second machine |
 | `studio/render.py` | Cutting, layouts and captions (ffmpeg and Pillow) |
+| `studio/sfx.py` | The sound effects (made from code, no recordings) and people's own sound files |
+| `studio/thumbs.py` | The thumbnail maker: the best moments of a clip and the thumbnail styles |
 | `studio/media.py` | Downloading (yt-dlp), probing, audio |
 | `studio/auth.py`, `studio/account.py`, `studio/admin.py` | Sign-in, deleting things, the admin dashboard |
 | `studio/db.py` | Database tables (SQLAlchemy core; SQLite or PostgreSQL) |

@@ -42,6 +42,7 @@ STILL_MIN = 6.0            # and the floor, for a game that itself is almost sti
 STILL_SHARE = 0.30         # at most this much of a webcam picture may be moving, or the game is showing through
 EDGE_FLUSH = 0.02          # a side this close to the frame's own edge is the edge
 MATCH = 0.35               # how much a box the AI points at must cover a measured box to be that box
+NEAR = 0.035               # a border this close to where the AI points is taken first
 EDGE = 2.2                 # how much brighter than the average line a border must be
 
 
@@ -234,9 +235,18 @@ def _snap(path: str | Path, box, w: int, h: int, span: float = 0.0):
     # model proposed can be a good part of the frame out, which is what `span` is for.
     spread = max(4.0, span * max(fw, fh), 1.5 * max(fw / W, fh / H))
 
+    near = max(4.0, NEAR * max(fw, fh), 1.5 * max(fw / W, fh / H))
+
     def line(profile, approx, edge, extent):
         if abs(approx - edge) <= EDGE_FLUSH * extent:
             return float(edge)
+        if span:
+            # A model's box is usually close. A clear border right where it points is taken over a
+            # stronger one further off: in a busy game the strongest line nearby is often the game's
+            # own bar or panel, not the webcam.
+            lo, hi = max(0, int(approx - near)), min(len(profile), int(approx + near) + 1)
+            if hi > lo and float(profile[lo:hi].max()) > EDGE * float(np.median(profile) or 1.0):
+                return _best(profile, approx, near)
         return _best(profile, approx, spread)
 
     x0, y0, x1, y1 = box

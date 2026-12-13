@@ -103,7 +103,11 @@ def _ydl(opts):
                              "concurrent_fragment_downloads": 4, **opts})
 
 
-def _video_format(height):
+def _video_format(height, best=False):
+    if best:
+        # Top quality: the sharpest picture there is up to this height, whatever it is encoded with (YouTube keeps
+        # its 1440p and 4K only in VP9 or AV1), and the best sound.
+        return f"bv*[height<={height}]+ba/b[height<={height}]/b"
     return f"bv*[height<={height}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={height}]+ba/b[height<={height}]/b"
 
 
@@ -119,7 +123,11 @@ def info(url: str) -> dict:
     """Title, channel and length, without downloading anything."""
     with _youtube_guard(url), _ydl({}) as ydl:
         i = ydl.extract_info(url, download=False)
-    return {"title": i.get("title") or "", "uploader": i.get("uploader") or i.get("channel") or "",
+    who = i.get("uploader") or i.get("channel") or ""
+    if str(i.get("extractor") or "").endswith("clips"):
+        # On a clip the "uploader" is the viewer who made the clip; the streamer is the channel.
+        who = i.get("channel") or i.get("creator") or who
+    return {"title": i.get("title") or "", "uploader": who,
             "duration": float(i.get("duration") or 0), "is_live": bool(i.get("is_live")),
             "thumbnail": i.get("thumbnail") or "", "kind": i.get("_type") or "video"}
 
@@ -255,20 +263,21 @@ def download_audio(url: str, job_dir: Path, on_progress=None) -> Path:
     return _biggest(job_dir, "audio_src")
 
 
-def download(url: str, job_dir: Path, height=720) -> Path:
+def download(url: str, job_dir: Path, height=720, best=False) -> Path:
     """The whole video. Used for shorter videos, where this is quicker than fetching pieces."""
-    with _youtube_guard(url), _ydl({"format": _video_format(height), "merge_output_format": "mp4",
+    with _youtube_guard(url), _ydl({"format": _video_format(height, best), "merge_output_format": "mp4",
                                     "outtmpl": str(job_dir / "source.%(ext)s")}) as ydl:
         ydl.download([url])
     return _biggest(job_dir, "source")
 
 
-def download_section(url: str, out_dir: Path, stem: str, start: float, end: float, height=720, exact=False) -> Path:
+def download_section(url: str, out_dir: Path, stem: str, start: float, end: float, height=720, exact=False,
+                     best=False) -> Path:
     """Just one stretch of the video. The cut lands on a keyframe, so find_offset() pins the true start; with
     exact=True the cut is made at exactly `start` instead (slower), for when there is nothing to match against."""
     from yt_dlp.utils import download_range_func
     out_dir.mkdir(parents=True, exist_ok=True)
-    opts = {"format": _video_format(height), "merge_output_format": "mp4", "outtmpl": str(out_dir / (stem + ".%(ext)s")),
+    opts = {"format": _video_format(height, best), "merge_output_format": "mp4", "outtmpl": str(out_dir / (stem + ".%(ext)s")),
             "download_ranges": download_range_func(None, [(max(0.0, start), end)])}
     if exact:
         opts["force_keyframes_at_cuts"] = True
@@ -305,6 +314,21 @@ def probe(path: Path) -> dict:
     if rot.lstrip("-") in ("90", "270"):
         w, h = h, w
     return {"width": w, "height": h, "duration": float(data["format"]["duration"])}
+
+
+def frame_rate(path: Path) -> float:
+    """Frames per second of a video's picture (0 if it can't be told)."""
+    try:
+        out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate,r_frame_rate",
+                   "-of", "json", str(path)], timeout=60)
+        st = (json.loads(out).get("streams") or [{}])[0]
+        for k in ("avg_frame_rate", "r_frame_rate"):
+            a, _, b = str(st.get(k) or "0/0").partition("/")
+            if float(b or 1) > 0 and float(a) > 0:
+                return float(a) / float(b or 1)
+    except Exception:  # noqa: BLE001
+        pass
+    return 0.0
 
 
 def extract_audio(src: Path, wav: Path):

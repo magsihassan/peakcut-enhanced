@@ -572,7 +572,13 @@ class Session:
     def _add_clip(self, c):
         self.n += 1
         c.update(id=f"clip{self.n:03d}", style=self.settings["style"], layout=self.settings["layout"],
-                 captions=self.job["options"].get("captions", True), status="queued", version=0, made_at=time.time())
+                 captions=self.job["options"].get("captions", True), status="queued", version=0, made_at=time.time(),
+                 **jobs.effects_of(self.job["options"]))
+        try:
+            c["hashtags"] = brain.finish_tags(c, self._game(), self.job.get("uploader") or "",
+                                              (self.job.get("source") or {}).get("url") or "")
+        except Exception:  # noqa: BLE001 - tags are a nicety: a clip is never lost over them
+            pass
         with self.lock:
             self.job["clips"].append(c)
         jobs.save(self.job)
@@ -607,9 +613,9 @@ class Session:
             return
         finally:
             lst.unlink(missing_ok=True)
-        # Only the gameplay layout uses a webcam, and only once the clip's own file is written: the
+        # Only the layouts with a facecam use a webcam, and only once the clip's own file is written: the
         # webcam is looked for in it, once per stream.
-        if clip.get("layout") == "gameplay":
+        if clip.get("layout") in jobs.render.FACECAM_LAYOUTS:
             if not self.facecam_checked:
                 self.facecam_box = self._find_facecam(src)
                 self.facecam_checked = True

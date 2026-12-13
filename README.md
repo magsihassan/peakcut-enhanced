@@ -11,6 +11,51 @@ creator's live stream and clip the highlights while the stream is still running.
 
 - **Clips from any video.** Transcribes the audio, asks an AI which moments would hold a stranger's attention, and
   renders each one with captions in one of three styles.
+- **Twitch clips into shorts.** Paste a Twitch (or Kick) clip link, or upload a clip you downloaded, and the whole
+  clip becomes one vertical short: the streamer's webcam on top, the game below, a heading between them and
+  word-by-word captions. Nothing is cut out of it. Under **Options, What to make** you can also choose **Just
+  download** to keep the clip exactly as it is, and every short made from a link keeps the untouched original to
+  download beside it.
+- **IRL on top, gameplay below.** Pick the layout **IRL + gameplay**: the clip plays in the top half and a
+  gameplay video of your own (Subway Surfers, parkour...) plays in the bottom half with its sound off. Add gameplay
+  videos from that layout's note in Options, or in a clip's editor, where you can also pick which one a clip uses,
+  drag and zoom the picture to choose what shows on top (zoomed out, the edges are filled with blur), and drag a
+  window exactly as long as the clip along the gameplay video to choose which part of it plays. **Gameplay speed**
+  plays the gameplay video at 0.5x to 2x; the clip and its sound are not changed.
+- **New in the clip editor** (each shows a small orange **New** tag until you first use it):
+  - **Follow the person** (IRL + gameplay and Fill screen layouts): the frame glides along with whoever is in its
+    middle as they move.
+  - **Blur something**: drag a box over a face, a sign or a phone number; it follows what it covers.
+  - **Live look**: a button over the video shows the heading and captions drawn live as you type, and you can drag
+    either one up or down.
+  - **Ideas** next to Big text: three headings written by the AI to pick from.
+  - **Sound effects** (its own window, opened from the editor): 47 sounds made by PeakCut itself (booms, air horn,
+    sad trombone, record scratch, ka-ching, crickets, level up and more, nothing to license), plus any sound files
+    of your own. Drag them onto a big timeline of the clip, move them, set how loud each is, and hear them with
+    the clip before saving.
+  - **Thumbnail maker** under Post it: picks the strongest moments of the clip, then builds a thumbnail in one of
+    six styles (Big words, Banner, Spotlight, Framed, Before and after, Clean) with a colour, an emoji and an
+    arrow, wide for YouTube (1280 × 720) or tall for Shorts, TikTok and Reels covers. The AI can suggest the words.
+  - **Earlier versions**: re-making a clip keeps the last three versions, to play or go back to.
+  - The **Trim** strip shows the sound under its pictures, so loud and quiet parts can be seen.
+  - **Reaction stickers** in Pro editing, Text: LOL, NO WAY, SHEESH… with an emoji and a pop sound.
+  - On the overview page, **Best times to post**, worked out from your posted clips' views (a common starting point
+    until six of them have views).
+- **Extras, when you want them.** Under **Options, Extras**, or for one clip in its editor: emoji on key words,
+  a quick zoom on the loudest moments (on the webcam in the facecam-on-top layout), and cutting out dead air
+  (pauses where nobody talks and nothing loud happens). All three are off unless you switch them on.
+- **Pro editing.** Under **Options, Pro editing**, or per clip in its editor, each off unless switched on:
+  hide jump cuts, slow motion on the big moment, shake and flash on impact, captions that react to the voice
+  (shouted words bigger and shaking), callouts like WAIT FOR IT with an arrow, sound effects (whoosh, boom,
+  riser; made by PeakCut itself, nothing to license), voice clean-up, bleeped swearing, a cold open (the best
+  line first; once the clip is made it shows in blue on the Trim strip, where you can move it), a seamless loop, a progress bar, an end card, and a colour look (Vibrant, Cinematic, Auto fix).
+- **Top quality.** Keeps a clip as sharp as its original: the best download there is (up to 4K), the clip's own
+  frame rate (60 fps stays 60), the sharpest resizing and a finer encode. On by itself for Twitch and Kick clip
+  links; a clip takes about two to three times longer to make.
+- **Fix it by hand.** In a clip's editor, **Fix caption words** lets you type over anything misheard, and the
+  **Trim** strip lets you drag the start and end of a clip on pictures of the video. **Cut out a part** skips
+  a stretch in the middle (add as many as you like), and **Preview** makes a quick, smaller draft with your
+  changes before you re-make the clip.
 - **Live clipping.** Records a stream into a rolling buffer and clips as it happens, using loudness, chat activity
   and the transcript.
 - **Workspaces per creator.** Channels, clip settings, posting rules and an activity log for each creator you clip.

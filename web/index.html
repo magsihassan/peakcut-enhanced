@@ -318,6 +318,7 @@ label.ck input{accent-color:var(--brand);margin:0}
 .lp{position:relative;overflow:hidden}
 .lp .th video{width:100%;height:100%;object-fit:cover;display:block}
 .lp .tx em{font-style:normal;color:#A12A2A}
+.lp .tx .mode-says{font-style:normal;color:var(--brand-ink)}
 .lp .ok.up{background:var(--brand-soft);color:var(--brand-ink);min-width:52px;justify-content:center}
 .lp .rm{flex:none;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .lp .rm:hover,.lp .rm:focus-visible{background:#FDECEC;color:#C53030}
@@ -391,6 +392,8 @@ img.av{object-fit:cover}
 .lay-prev .ph i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:16px;background:linear-gradient(135deg,#FF8B33,#FFB27A)}
 .lay-prev.zoom .ph i{left:-6px;right:-6px;height:24px}
 .lay-prev.crop .ph i{left:0;right:0;top:0;height:100%;transform:none}
+.lay-prev.stack .ph i{top:auto;bottom:0;height:62%;transform:none}
+.lay-prev.stack .ph::after{content:"";position:absolute;left:0;right:0;top:0;height:38%;background:#F2D9C4}
 .seg{display:flex;gap:4px;background:#fff;border-radius:10px;padding:4px}
 .composer.compact .seg{background:var(--muted)}
 .seg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 6px;border:0;border-radius:7px;background:transparent;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s ease,color .15s ease}
@@ -398,6 +401,254 @@ img.av{object-fit:cover}
 .seg button:hover,.seg button:focus-visible{background:#EDE3DB;color:var(--text)}
 .seg button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink)}
 .seg button[aria-pressed=true] small{color:#B8693A}
+/* what is chosen has to be plain at a glance: an orange outline and a tick, not just a lighter background */
+.tile-o,.seg button{position:relative}
+.tile-o[aria-pressed=true],.seg button[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft);color:var(--brand-ink)}
+.tile-o[aria-pressed=true]::after,.seg button[aria-pressed=true]::after{content:"";position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.cam-pick[hidden]{display:none}
+/* ---- new features carry a small orange "New" tag until they are first used */
+.new-tag{display:inline-flex;align-items:center;height:17px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--brand);color:#fff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle;line-height:1;flex:none}
+@font-face{font-family:"PK Poppins";src:url(/api/fonts/Poppins-ExtraBold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"PK Anton";src:url(/api/fonts/Anton-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"PK Archivo";src:url(/api/fonts/ArchivoBlack-Regular.ttf) format("truetype");font-display:swap}
+.stage-main{display:grid;place-items:center;width:100%;height:100%;min-height:inherit}
+.stage-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:5}
+.stage-tools .btn{background:rgba(255,255,255,.92)}
+.stage-tools .btn:hover{background:#fff}
+.stage-tools .btn[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink)}
+.look{position:relative;height:min(100%,78vh);aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:none}
+.look>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lk-item{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;cursor:ns-resize;line-height:1.08;white-space:normal}
+.lk-item:hover{outline:2px dashed rgba(255,255,255,.85);outline-offset:6px}
+.lk-hook.box{background:#fff;color:#0E1014;border-radius:calc(var(--k)*26px);padding:calc(var(--k)*22px) calc(var(--k)*36px)}
+.lk-hook.outline,.lk-cap{color:#fff;-webkit-text-stroke:calc(var(--k)*var(--ol)*2px) #000;paint-order:stroke fill}
+.lk-hook.outline{text-transform:uppercase}
+.lk-cap b{font-weight:inherit}
+.look-tip{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 10px;border-radius:8px;background:rgba(23,17,14,.82);color:#fff;font-size:12px;line-height:1.35;display:flex;align-items:center;gap:8px}
+.look-tip button{margin-left:auto;border:0;background:none;color:#FFB27A;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.look-tip button:hover{color:#fff}
+.hook-row{display:flex;align-items:flex-end;gap:8px}
+.hook-row .f{flex:1;min-width:0}
+.hook-ideas{display:flex;flex-wrap:wrap;gap:6px}
+.hook-ideas:empty{display:none}
+.hook-ideas button{border:0;border-radius:999px;background:var(--muted);color:var(--text);font:inherit;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer;transition:background-color .15s ease}
+.hook-ideas button:hover{background:#EDE3DB}
+.trim-wave{display:block;width:100%;height:36px;opacity:.85;pointer-events:none;background:#17110E}
+.trim-wave[hidden]{display:none}
+.blur-frame{position:relative;border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;background:#17110E}
+.blur-frame img{display:block;width:100%;height:auto;pointer-events:none}
+.blur-box{position:absolute;border:2px solid #fff;background:rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:4px;pointer-events:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.blur-list{display:flex;flex-wrap:wrap;gap:6px}
+.blur-pill{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 4px 0 10px;border-radius:999px;background:var(--muted);font-size:12px;font-weight:600}
+.blur-pill button{border:0;background:transparent;border-radius:999px;height:24px;padding:0 8px;font:inherit;color:var(--dim);cursor:pointer;transition:background-color .15s ease}
+.blur-pill button:hover{background:#EDE3DB}
+.versions{border-radius:10px;background:var(--muted)}
+.versions>summary{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;border-radius:10px;transition:background-color .15s ease}
+.versions>summary::-webkit-details-marker{display:none}
+.versions>summary:hover{background:#EDE3DB}
+.ver-row{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.ver-row img{width:34px;height:60px;object-fit:cover;border-radius:5px;background:#17110E;flex:none}
+.ver-row span{flex:1;font-size:12px;color:var(--dim)}
+.cover-pic{display:flex;align-items:flex-start;gap:12px}
+.cover-pic img{width:90px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#17110E}
+.cover-pic .col{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.best-list{display:flex;flex-direction:column;gap:8px}
+.best-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px;border-radius:10px;background:var(--muted)}
+.best-row b{font-size:14px;min-width:170px}
+.best-row span{font-size:12px;color:var(--dim)}
+.lay-prev.split .ph i{top:auto;bottom:0;height:50%;transform:none}
+/* ---- new: the Sound effects and Thumbnail maker windows */
+.big-dlg{width:min(1180px,calc(100vw - 32px));height:min(860px,calc(100vh - 32px));max-height:none}
+.big-dlg[open]{display:flex}
+.bw{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+.bw-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bw-head h2{font-size:17px;font-weight:600;color:var(--brand-ink);white-space:nowrap}
+.bw-head .help{flex:1;min-width:0}
+.bw-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.bw-foot .help{margin-right:auto}
+.tool-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--muted)}
+.tool-row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tool-row b{font-size:13px}
+.tool-row .help{font-size:12px}
+.sx-main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr}
+.sx-stage{background:#17110E;padding:10px;min-height:0;width:min(290px,30vw)}
+.sx-stage video{width:100%;height:100%;object-fit:contain;display:block;background:#000;border-radius:8px;cursor:pointer}
+.sx-lib{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.sx-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.sx-tabs button{border:0;border-radius:999px;background:transparent;color:var(--dim);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.sx-tabs button:hover{background:var(--muted);color:var(--text)}
+.sx-tabs button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink)}
+.sx-list{flex:1;overflow:auto;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;align-content:start}
+.sx-item{display:flex;align-items:center;gap:8px;height:42px;padding:0 6px;border-radius:10px;background:var(--muted);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:background-color .15s ease}
+.sx-item:hover{background:#EDE3DB}
+.sx-item .ic{font-size:18px;width:22px;text-align:center;flex:none}
+.sx-item .nm{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-item small{color:var(--faint);font-size:11px;flex:none}
+.sx-item button{width:30px;height:30px;border:0;border-radius:8px;background:#fff;color:var(--dim);display:grid;place-items:center;cursor:pointer;flex:none;transition:background-color .15s ease,color .15s ease}
+.sx-item button:hover{background:var(--brand-soft);color:var(--brand-ink)}
+.sx-item button svg{width:14px;height:14px}
+.sx-ghost{position:fixed;z-index:100;pointer-events:none;padding:6px 12px;border-radius:8px;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:700;transform:translate(-50%,-140%);white-space:nowrap}
+.sx-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);min-height:56px}
+.sx-time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--dim);min-width:118px}
+.sx-zoom{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px;font-weight:600}
+.sx-zoom svg{width:14px;height:14px}
+.sx-zoom input{width:110px;accent-color:var(--brand)}
+.sx-sel{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.sx-tl{overflow-x:auto;overflow-y:hidden;background:var(--frame);padding-bottom:6px;scrollbar-width:thin;user-select:none;-webkit-user-select:none;touch-action:none;flex:none}
+.sx-inner{position:relative;min-width:100%}
+.sx-ruler{position:relative;height:22px;color:var(--frame-dim);font-size:10px;cursor:pointer}
+.sx-ruler i{position:absolute;bottom:0;width:1px;height:6px;background:rgba(255,255,255,.25)}
+.sx-ruler span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.sx-pics{height:64px;display:flex;overflow:hidden;cursor:pointer}
+.sx-pics b{flex:none;width:36px;height:64px;background-repeat:no-repeat;border-right:1px solid rgba(0,0,0,.35)}
+.sx-wave{display:block;width:100%;height:40px;opacity:.55;cursor:pointer;pointer-events:none}
+.sx-wave[hidden]{display:none}
+.sx-lanes{position:relative;cursor:pointer;background:repeating-linear-gradient(#2C221D 0 1px,transparent 1px 32px)}
+.sx-mark{position:absolute;height:28px;border-radius:6px;background:#FFD9BC;color:var(--brand-ink);font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden;white-space:nowrap;cursor:grab;border:1px solid #FFB27A;transition:background-color .15s ease}
+.sx-mark:hover{background:#FFE7D6}
+.sx-mark.sel{background:var(--brand);border-color:#fff}
+.sx-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--brand);pointer-events:none}
+.sx-head::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--brand)}
+.sx-drop{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.sx-drop span{position:absolute;top:2px;left:6px;font-size:11px;color:#fff;font-weight:700;white-space:nowrap}
+.sx-empty{padding:16px 4px;color:var(--dim);font-size:13px;grid-column:1/-1}
+.sx-own{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 0 6px}
+.th-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px;grid-template-rows:minmax(0,1fr)}
+.th-view{background:#17110E;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:18px;position:relative;min-height:0;overflow:hidden}
+.th-view img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;display:block}
+.th-view .making{position:absolute;top:14px;left:14px;background:rgba(23,17,14,.82);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px}
+.th-side{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--line)}
+.th-step h4{font-size:12px;font-weight:700;color:var(--dim);margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.th-step h4 i{font-style:normal;width:19px;height:19px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:11px;flex:none}
+.th-step .help{font-size:12px;margin-top:6px}
+.th-moms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.th-moms button{border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:#17110E;aspect-ratio:16/9;transition:border-color .15s ease}
+.th-moms button:hover{border-color:var(--brand-line)}
+.th-moms button[aria-pressed=true]{border-color:var(--brand)}
+.th-moms img{width:100%;height:100%;object-fit:cover;display:block}
+.th-any{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--dim);font-weight:600}
+.th-any input{flex:1;accent-color:var(--brand)}
+.th-focus{position:relative;border-radius:8px;overflow:hidden;cursor:crosshair;background:#17110E;margin-top:8px;touch-action:none}
+.th-focus img{display:block;width:100%;pointer-events:none}
+.th-focus i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;background:var(--brand);pointer-events:none}
+.th-row{display:flex;gap:8px;align-items:center}
+.th-row input{flex:1}
+.th-ideas{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.th-ideas:empty{display:none}
+.th-ideas button{text-align:left;border:0;border-radius:8px;background:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer;transition:background-color .15s ease}
+.th-ideas button:hover{background:#EDE3DB}
+.th-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.th-words button{border:0;border-radius:6px;background:var(--muted);color:var(--text);font:inherit;font-size:12px;font-weight:700;padding:5px 9px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.th-words button:hover{background:#EDE3DB}
+.th-words button[aria-pressed=true]{background:var(--brand-ink);color:var(--th-c,#FFD400)}
+.th-styles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.th-styles button{text-align:left;border:1px solid var(--line-2);border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.th-styles button small{display:block;font-weight:400;font-size:11px;color:var(--dim);line-height:1.3;margin-top:2px}
+.th-styles button:hover{background:var(--muted)}
+.th-styles button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.th-cols{display:flex;gap:8px;flex-wrap:wrap}
+.th-cols button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;outline:1px solid var(--line-2);cursor:pointer;transition:outline-color .15s ease}
+.th-cols button[aria-pressed=true]{outline:3px solid var(--brand-ink)}
+.th-emo{display:flex;gap:4px;flex-wrap:wrap}
+.th-emo button{width:36px;height:36px;border:0;border-radius:8px;background:var(--muted);font-size:19px;cursor:pointer;color:var(--dim);font-weight:600;transition:background-color .15s ease}
+.th-emo button:hover{background:#EDE3DB}
+.th-emo button[aria-pressed=true]{background:var(--brand-soft);outline:2px solid var(--brand)}
+@media (max-width:860px){.th-main{grid-template-columns:1fr;grid-template-rows:42% 1fr}.th-side{border-left:0;border-top:1px solid var(--line)}.sx-main{grid-template-columns:1fr}.sx-stage{display:none}}
+.lay-prev.split .ph::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(160deg,#9FB7C9,#5D7385)}
+.frame-view{position:relative;width:100%;max-width:420px;aspect-ratio:9/8;border-radius:8px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#17110E}
+.frame-view:active{cursor:grabbing}
+.frame-view img{position:absolute;pointer-events:none;max-width:none;height:auto}
+.frame-view .fv-bg{inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.8) saturate(1.15);transform:scale(1.1)}
+.frame-zoom{display:flex;align-items:center;gap:8px;max-width:420px}
+.frame-zoom input{flex:1;min-width:0;accent-color:var(--brand)}
+.frame-zoom svg{width:16px;height:16px;color:var(--faint);flex:none}
+.game-row{display:flex;align-items:flex-end;gap:8px}
+.game-row .f{flex:1;min-width:0}
+.game-note{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}
+.game-note[hidden]{display:none}
+.xtras{display:flex;flex-direction:column;gap:10px}
+.xtras label.sw{font-weight:500}
+.xtras small{font-weight:500;color:var(--faint)}
+.hq-help{margin:8px 0 0;font-size:12px}
+.ot-note{font-weight:500;color:var(--faint);margin-left:6px}
+.pro-groups{display:flex;flex-direction:column;gap:6px}
+.pro-g{min-width:0;border-radius:10px;background:var(--muted)}
+.composer-opts .pro-g{background:#fff}
+.pro-g>summary{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;cursor:pointer;list-style:none;border-radius:10px;transition:background-color .15s ease}
+.pro-g>summary::-webkit-details-marker{display:none}
+.pro-g>summary:hover{background:#EDE3DB}
+.pro-h{flex:1;font-size:13px;font-weight:600;color:var(--text)}
+.pro-n{font-size:12px;font-weight:600;color:var(--faint);padding:2px 9px;border-radius:999px;background:transparent}
+.pro-n.on,.pro-g:has(input:checked) .pro-n{background:var(--brand-soft);color:var(--brand-deep)}
+.pro-car{width:16px;height:16px;color:var(--faint);transition:transform .15s ease}
+.pro-g[open] .pro-car{transform:rotate(180deg)}
+.pro-body{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px}
+.pro-g label.sw{font-weight:500;align-items:flex-start}
+.pro-g:has(select) .pro-n{background:var(--brand-soft);color:var(--brand-deep)}
+.pro-g:has(option[value=""]:checked) .pro-n{background:transparent;color:var(--faint)}
+.pro-g label.sw input{margin-top:1px}
+.pro-g label.sw span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pro-g label.sw small{font-size:12px;font-weight:500;color:var(--faint)}
+.capedit{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cap-lines{display:flex;flex-direction:column;gap:6px;width:100%;max-height:260px;overflow-y:auto}
+.cap-line{display:flex;align-items:center;gap:8px;width:100%}
+.cap-line span{flex:none;width:38px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cap-line input{flex:1;min-width:0}
+.cap-line input.fixed{background:var(--brand-soft)}
+.cap-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
+.cap-replace{display:flex;align-items:center;gap:6px;flex:1;min-width:260px}
+.cap-replace input{flex:1;min-width:0;height:32px}
+.cap-replace svg{width:16px;height:16px;flex:none;color:var(--faint)}
+.trim[hidden]{display:none}
+.trim-strip{position:relative;border-radius:8px;overflow:hidden;background:#17110E;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.trim-strip img{display:block;width:100%;height:auto;opacity:.45;pointer-events:none}
+.trim-sel{position:absolute;top:0;bottom:0;border:3px solid var(--brand);border-left-width:0;border-right-width:0;cursor:grab;
+  box-sizing:border-box;backdrop-filter:brightness(2.2);-webkit-backdrop-filter:brightness(2.2)}
+.trim-h{position:absolute;top:-3px;bottom:-3px;width:14px;background:var(--brand);cursor:ew-resize}
+.trim-h[data-h=start]{left:-7px;border-radius:6px 0 0 6px}.trim-h[data-h=end]{right:-7px;border-radius:0 6px 6px 0}
+.trim-h::after{content:"";position:absolute;left:5px;top:35%;bottom:35%;width:4px;border-radius:2px;background:rgba(255,255,255,.85)}
+.trim-info{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.trim-info b{color:var(--text)}.trim-info b.bad{color:#C62828}.trim-info small{font-weight:500;color:var(--faint)}
+.trim-cut{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(198,40,40,.78) 0 6px,rgba(120,20,20,.78) 6px 12px);cursor:grab;z-index:2}
+.trim-cut .trim-h{background:#C62828;width:10px}
+.trim-cut .trim-h[data-h=cs]{left:-5px;border-radius:5px 0 0 5px}.trim-cut .trim-h[data-h=ce]{right:-5px;border-radius:0 5px 5px 0}
+.trim-cut .trim-h::after{left:3px}
+.trim-cuts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.cut-list{display:contents}
+.cut-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 11px;border-radius:999px;background:#FDECEC;color:#8E1B1B;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cut-pill small{font-weight:500;opacity:.75}
+.cut-pill button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background-color .15s ease}
+.cut-pill button:hover{background:#F8D3D3}.cut-pill svg{width:14px;height:14px}
+.trim-cold{position:absolute;top:0;bottom:0;background:rgba(56,132,255,.38);border:3px solid #3884FF;border-left-width:0;border-right-width:0;box-sizing:border-box;cursor:grab;z-index:3}
+.trim-cold .trim-h{background:#3884FF;width:10px}
+.trim-cold .trim-h[data-h=ks]{left:-5px;border-radius:5px 0 0 5px}.trim-cold .trim-h[data-h=ke]{right:-5px;border-radius:0 5px 5px 0}
+.trim-cold .trim-h::after{left:3px}
+.cold-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.cold-row[hidden]{display:none}
+.cold-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;background:#E3EEFF;color:#1C4FA8;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cold-pill small{font-weight:500;opacity:.75}
+.gwin{display:flex;flex-direction:column;gap:6px}
+.gwin-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.gwin-head b{font-weight:600;color:var(--brand-deep)}
+.gwin .trim-sel{cursor:grab}
+.gwin .trim-strip.full{cursor:default}
+.gspeed{display:flex;flex-direction:column;gap:6px}
+.gspeed-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--text)}
+.gspeed-head b{font-weight:600;color:var(--brand-deep);font-variant-numeric:tabular-nums}
+.gspeed-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--muted);border-radius:10px;padding:4px}
+.gspeed-row button{border:0;border-radius:7px;background:transparent;color:var(--dim);font:inherit;font-size:13px;font-weight:600;padding:7px 0;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .15s ease,color .15s ease}
+.gspeed-row button:hover{background:#EDE3DB;color:var(--text)}
+.gspeed-row button[aria-pressed=true]{background:var(--brand);color:#fff}
+
+.prev-tag{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;pointer-events:none}
+.clip-body .tags{font-size:12px;color:var(--brand-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-frame{position:relative;border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;background:#17110E}
+.cam-frame img{display:block;width:100%;height:auto;pointer-events:none}
+.cam-box{position:absolute;border:2px solid var(--brand);background:rgba(255,139,51,.18);border-radius:4px;pointer-events:none}
+.cam-box[hidden]{display:none}
+.cam-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--brand-deep)}
+.cam-note svg{width:14px;height:14px;flex:none}
+.cam-note button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--brand-deep);text-decoration:underline;cursor:pointer}
 .range{display:flex;align-items:center;gap:8px}
 .range label{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:0 10px;height:44px;font-size:12px;color:var(--faint);min-width:0}
 .composer.compact .range label{background:var(--muted)}
@@ -833,6 +1084,8 @@ dialog[open]{animation:fadein .16s ease}
 </div>
 <dialog id="clipdlg"></dialog>
 <dialog id="formdlg"></dialog>
+<dialog id="sxdlg" class="big-dlg" aria-label="Sound effects"></dialog>
+<dialog id="thdlg" class="big-dlg" aria-label="Thumbnail maker"></dialog>
 <input type="file" id="file" accept="video/*" multiple hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div class="pop" id="bellpop" role="dialog" aria-label="Notifications" hidden></div>
@@ -905,6 +1158,18 @@ const navIc = (n, v) => ic(S.view === v && I[n + "_f"] ? n + "_f" : n);
 const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 const clock = t => new Date(t * 1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"});
 const when = t => new Date(t * 1000).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+/* ---- "New" tags: a feature added recently shows a small orange tag until it is first used */
+const NEW_SEEN = (() => { try { return new Set(JSON.parse(localStorage.getItem("pk-new-seen") || "[]")); } catch { return new Set(); } })();
+const newTag = k => NEW_SEEN.has(k) ? "" : `<span class="new-tag" data-new-tag="${k}" title="New in PeakCut">New</span>`;
+function seenNew(k) {
+  if (!k || NEW_SEEN.has(k)) return;
+  NEW_SEEN.add(k);
+  try { localStorage.setItem("pk-new-seen", JSON.stringify([...NEW_SEEN])); } catch {}
+  $$(`[data-new-tag="${k}"]`).forEach(x => x.remove());
+}
+["pointerdown", "change", "keydown"].forEach(ev => document.addEventListener(ev, e => {
+  const el = e.target.closest?.("[data-newk]"); if (el) seenNew(el.dataset.newk);
+}, true));
 const opts = (map, val) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${String(k) === String(val) ? " selected" : ""}>${esc(v)}</option>`).join("");
 
 async function api(path, opt) {
@@ -1371,25 +1636,86 @@ function drawAdd(variant) {
       <button class="btn primary" id="goBtn">${ic("scissors")}Make clips</button>
     </div>
     <div class="composer-opts" inert><div class="og">
-      <div class="ob wide"><div class="ot">Clips</div><div class="nsteps">
+      <div class="ob wide"><div class="ot">What to make</div><input type="hidden" id="o_mode" value="clips"><div class="seg" role="group" aria-label="What to make">
+        <button type="button" data-seg="o_mode" data-v="clips" aria-pressed="true">Find the best moments<small>For videos and streams</small></button>
+        <button type="button" data-seg="o_mode" data-v="short" aria-pressed="false">One short<small>The whole clip, made vertical</small></button>
+        <button type="button" data-seg="o_mode" data-v="download" aria-pressed="false">Just download<small>The clip as it is</small></button></div></div>
+      <div class="ob wide" id="o_clipsbox"><div class="ot">Clips</div><div class="nsteps">
         ${stepper("o_max", "How many", c?.max_clips ?? 6, 1, 20, 1, "")}
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 60, 10, 180, 5, "s")}
       </div></div>
-      <div class="ob"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
+      <div class="ob o-look"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
         <label><input type="checkbox" id="o_captions" data-caption-toggle ${c?.captions === false ? "" : "checked"}>Generate captions</label></div>
         ${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce", c?.captions === false)}</div>
-      <div class="ob"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "blur")}</div>
-      <div class="ob"><div class="ot">Video quality</div><input type="hidden" id="o_quality" value="720"><div class="seg" role="group" aria-label="Video quality">
+      <div class="ob o-look"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "blur")}
+        <div class="game-note" id="o_gamebox" hidden></div></div>
+      <div class="ob wide o-look"><div class="ot">Pro editing <span class="ot-note">All off unless you switch them on</span></div>
+        ${proSwitches({}, k => `data-o="${k}"`)}</div>
+      <div class="ob"><div class="ot">Top quality</div><label class="sw"><input type="checkbox" id="o_hq">Keep it as sharp as the original</label>
+        <p class="help hq-help">The best download there is, the clip's own frame rate (60 fps stays 60), the sharpest resizing and a finer encode. Takes a few times longer to make.</p></div>
+      <div class="ob o-look"><div class="ot">Video quality</div><input type="hidden" id="o_quality" value="720"><div class="seg" role="group" aria-label="Video quality">
         <button type="button" data-seg="o_quality" data-v="720" aria-pressed="true">720p<small>Fast</small></button>
         <button type="button" data-seg="o_quality" data-v="1080" aria-pressed="false">1080p<small>Sharper, about 2x slower</small></button></div></div>
       <div class="ob"><div class="ot">Part of the video</div><div class="range">
         <label>From<input id="o_from" type="number" min="0" placeholder="start" aria-label="From minute">min</label>${ic("arrowr")}
         <label>To<input id="o_to" type="number" min="0" placeholder="end" aria-label="Up to minute">min</label></div></div>
     </div></div></form>`;
+  $("#o_layout").dataset.def = c?.layout ?? "blur";
   drawAtt();
+  if (S.game == null) loadGames(); else drawGames();
 }
-const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
+/* ---- pro editing: one list, drawn in Options (for new videos) and in each clip's editor */
+const PRO = [
+  {g: "Picture", items: [["zoom", "Zoom in on big moments"], ["jumpcut", "Hide jump cuts", "every other part a little closer"],
+    ["ramp", "Slow motion on the big moment"], ["impact", "Shake and flash on impact"]]},
+  {g: "Text", items: [["emoji", "Emoji on key words"], ["react", "Captions react to the voice", "shouted words bigger, red, shaking"],
+    ["callouts", "Callouts", "WAIT FOR IT, LOOK, with an arrow"], ["stickers", "Reaction stickers", "LOL, NO WAY, SHEESH… with a pop", "stickers"]]},
+  {g: "Sound", items: [["sfx", "Sound effects", "whoosh on cuts, boom on hits, a riser"], ["clean_audio", "Clean up the voice", "less hiss, voice above the game"],
+    ["bleep", "Bleep swearing", "and f*** in the captions"]]},
+  {g: "Structure", items: [["cut_silence", "Cut out dead air"], ["cold_open", "Cold open", "the best line first, then from the start"],
+    ["loop", "Seamless loop", "the end flows into the start"], ["progress", "Progress bar"], ["endcard", "End card", "FOLLOW FOR MORE"]]},
+];
+const LOOKS = {"": "As it is", vibrant: "Vibrant", cinematic: "Cinematic", auto: "Auto fix (dark streams)"};
+function proSwitches(c, attr) {
+  const on = gr => gr.items.filter(([k]) => c[k]).length;
+  return `<div class="pro-groups">${PRO.map(gr => `<details class="pro-g"><summary><span class="pro-h">${gr.g}${gr.items.filter(x => x[3]).map(x => newTag(x[3])).join("")}</span>
+      <span class="pro-n" data-pro-n>${on(gr) ? on(gr) + " on" : "Off"}</span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
+    <div class="pro-body">${gr.items.map(([k, label, note, nk]) =>
+    `<label class="sw"${nk ? ` data-newk="${nk}"` : ""}><input type="checkbox" ${attr(k)} ${c[k] ? "checked" : ""}><span>${label}${nk ? newTag(nk) : ""}${note ? `<small>${note}</small>` : ""}${k === "cut_silence" && c.cut_silence && c.cut ? `<small>${c.cut} s cut last time</small>` : ""}</span></label>`).join("")}</div></details>`).join("")}
+    <details class="pro-g"><summary><span class="pro-h">Colour</span><span class="pro-n" data-pro-n>${esc(c.look ? LOOKS[c.look] || "Off" : "As it is")}</span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
+      <div class="pro-body"><label class="f">Look<select ${attr("look")}>${opts(LOOKS, c.look || "")}</select></label></div></details></div>`;
+}
+document.addEventListener("change", e => {          // keep each folded group's summary true to what is in it
+  const g = e.target.closest?.(".pro-g"); if (!g) return;
+  const n = g.querySelector("[data-pro-n]"), sel = g.querySelector("select");
+  if (sel) { n.textContent = LOOKS[sel.value] || "As it is"; }
+  else { const k = g.querySelectorAll("input:checked").length; n.textContent = k ? k + " on" : "Off"; }
+  n.classList.toggle("on", sel ? !!sel.value : g.querySelectorAll("input:checked").length > 0);
+});
+const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam", stack:"Facecam on top", split:"IRL + gameplay"};
+/* ---- what to make. A Twitch or Kick clip is already a clip: unless "What to make" was set by hand, its link is
+   made into one short (facecam on top, game below) instead of being searched for moments. */
+const isClipLink = u => /clips\.twitch\.tv\/[\w-]|twitch\.tv\/\w+\/clip\/[\w-]|kick\.com\/[\w-]+\/clips?\/[\w-]/i.test(u || "");
+const MODE_SAYS = {short:"made into one short", download:"downloaded as it is"};
+function setSeg(id, v) { const i = $("#" + id); if (!i) return; i.value = v;
+  $$(`[data-seg="${id}"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  if (id === "o_layout") drawGames(); }
+function linkMode(u) { const m = $("#o_mode"); return m?.dataset.touched ? m.value : isClipLink(u) ? "short" : "clips"; }
+function layoutFor(mode) { const l = $("#o_layout"); return !l || l.dataset.touched ? l?.value : mode === "short" ? "stack" : l.dataset.def; }
+function syncMode() {
+  const m = $("#o_mode"); if (!m) return "clips";
+  if (!m.dataset.touched) {
+    const ls = att().links.filter(l => l.state !== "bad");
+    setSeg("o_mode", ls.length && !att().files.length && ls.every(l => isClipLink(l.url)) ? "short" : "clips");
+  }
+  const mode = m.value, lay = $("#o_layout"), hq = $("#o_hq");
+  if (lay && !lay.dataset.touched) setSeg("o_layout", layoutFor(mode));
+  if (hq && !hq.dataset.touched) hq.checked = mode !== "clips";
+  const box = $("#o_clipsbox"); if (box) box.style.display = mode === "clips" ? "" : "none";
+  $$(".o-look").forEach(b => b.style.display = mode === "download" ? "none" : "");
+  return mode;
+}
 const CAP_LOOK = {bounce:{font:"'Archivo Black'", hl:"#FFFF00", up:true}, hype:{font:"Anton", hl:"#FF3C3C", up:true}, clean:{font:"Poppins", hl:"#6BD7FF", up:false, w:800}};
 function capPrev(k) {
   const s = CAP_LOOK[k] || {font:"inherit", hl:"#FF8B33", up:true};
@@ -1427,8 +1753,11 @@ document.addEventListener("click", e => {
     p.querySelector("input[type=hidden]").dispatchEvent(new Event("change", {bubbles: true})); return; }
   if (!e.target.closest(".pick") || e.target.closest(".pick-new")) closePicks();
   const sg = e.target.closest("[data-seg]");
-  if (sg && !sg.disabled) { $("#" + sg.dataset.seg).value = sg.dataset.v;
-    sg.parentElement.querySelectorAll("[data-seg]").forEach(b => b.setAttribute("aria-pressed", String(b === sg))); return; }
+  if (sg && !sg.disabled) { $("#" + sg.dataset.seg).value = sg.dataset.v; $("#" + sg.dataset.seg).dataset.touched = "1";
+    sg.parentElement.querySelectorAll("[data-seg]").forEach(b => b.setAttribute("aria-pressed", String(b === sg)));
+    if (sg.dataset.seg === "o_mode") drawAtt();
+    if (sg.dataset.seg === "o_layout") drawGames();
+    return; }
   const st = e.target.closest("[data-step]");
   if (st) { const i = $("#" + st.dataset.step), s = Number(i.step) || 1, d = Number(st.dataset.d);
     const v = Math.min(Number(i.max), Math.max(Number(i.min), (Number(i.value) || 0) + d * s)); i.value = v; }
@@ -1445,7 +1774,9 @@ document.addEventListener("keydown", e => {
 const targetCreator = () => creatorId() || $("#o_creator")?.value || "";
 function jobOptions() {
   const n = id => { const v = $(id).value; return v === "" ? null : Number(v); };
-  const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), captions:$("#o_captions").checked, style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality")};
+  const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), captions:$("#o_captions").checked, style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality"), mode:$("#o_mode")?.value || "clips",
+    hq:!!$("#o_hq")?.checked};
+  $$("[data-o]").forEach(i => { o[i.dataset.o] = i.type === "checkbox" ? i.checked : i.value; });
   if (n("#o_from") !== null) o.range_start = n("#o_from") * 60;
   if (n("#o_to") !== null) o.range_end = n("#o_to") * 60;
   return o;
@@ -1499,7 +1830,7 @@ function drawAtt() {
       ${A.busy ? "" : `<button type="button" class="rm" data-rm="link" data-id="${l.id}" aria-label="Remove link">${ic("x")}</button>`}</div>`;
     const i = l.info;
     return rowHtml(A, {id: l.id, kind: "link", thumb: i.thumb ? `<img src="${i.thumb}" alt="">` : "", len: i.duration && !i.is_live ? fmtLen(i.duration) : "",
-      title: i.title, sub: esc(i.uploader || "Video link"),
+      title: i.title, sub: esc(i.uploader || (isClipLink(l.url) ? "Clip" : "Video link")) + (MODE_SAYS[linkMode(l.url)] ? ` · <i class="mode-says">${MODE_SAYS[linkMode(l.url)]}</i>` : ""),
       side: l.sending ? `<span class="ok up">Sending</span>` : i.is_live ? `<span class="ok live"><i></i>Live now</span>` : `<span class="ok">${ic("check")}Ready</span>`});
   }).join("");
   h += A.files.map(f => rowHtml(A, {id: f.id, kind: "file", thumb: `<video src="${f.src}#t=1" muted preload="metadata" playsinline></video>`,
@@ -1517,10 +1848,11 @@ function drawAtt() {
   }, {once: true}));
   $("#att")?.classList.toggle("has", !!h);
   const u = $("#url"); if (u) u.placeholder = A.links.length || A.files.length ? "Paste another link" : "Paste a YouTube, Twitch or Kick video link";
-  const b = $("#goBtn");
+  const b = $("#goBtn"), mode = syncMode();
   if (b) { b.disabled = A.busy;
     const k = A.files.length + A.links.filter(l => l.state === "ok").length;
-    b.innerHTML = A.busy ? `${ic("up")}Sending…` : A.queued ? `${ic("clock")}Finding video…` : `${ic("scissors")}Make clips${k > 1 ? ` (${k})` : ""}`; }
+    const go = mode === "short" ? (k > 1 ? "Make shorts" : "Make short") : mode === "download" ? "Download" : "Make clips";
+    b.innerHTML = A.busy ? `${ic("up")}Sending…` : A.queued ? `${ic("clock")}Finding video…` : `${ic(mode === "download" ? "down" : "scissors")}${go}${k > 1 ? ` (${k})` : ""}`; }
 }
 
 async function lookUp(u) {
@@ -1573,11 +1905,13 @@ document.addEventListener("click", e => {
 
 // A big file goes in pieces (anything standing in front of the app refuses one huge request), two at a time,
 // and a piece that fails is simply sent again. The bar shows the whole file.
-async function sendBig(f, who, options) {
-  const file = f.file;
-  const s = await send("/api/upload/start", {name: file.name, size: file.size, options, creator: who});
+function sendBig(f, who, options) {
+  return sendPieces(f.file, {name: f.file.name, size: f.file.size, options, creator: who}, pct => { f.pct = pct; drawAtt(); });
+}
+async function sendPieces(file, start, onPct) {
+  const s = await send("/api/upload/start", start);
   const sent = new Array(s.parts).fill(0);
-  const show = () => { f.pct = Math.min(99, Math.round(sent.reduce((a, b) => a + b, 0) / file.size * 100)); drawAtt(); };
+  const show = () => onPct(Math.min(99, Math.round(sent.reduce((a, b) => a + b, 0) / file.size * 100)));
   const put = i => new Promise((ok, fail) => {
     const x = new XMLHttpRequest();
     x.open("PUT", `/api/upload/${s.id}/${i}`);
@@ -1604,8 +1938,9 @@ async function sendBig(f, who, options) {
   };
   try {
     await Promise.all([worker(), worker()]);
-    await send(`/api/upload/${s.id}/finish`, {});
-    f.pct = 100; drawAtt();
+    const done = await send(`/api/upload/${s.id}/finish`, {});
+    onPct(100);
+    return done;
   } catch (e) {
     next = s.parts;                                   // stop the other sender
     api(`/api/upload/${s.id}`, {method: "DELETE"}).catch(() => {});
@@ -1649,7 +1984,9 @@ async function makeClips() {
   const who = targetCreator(), opts = jobOptions();
   for (const l of A.links.filter(x => x.state === "ok")) {
     l.sending = true; drawAtt();
-    try { await send("/api/jobs", {url: l.url, options: opts, creator: who}); l.state = "done"; started++; }
+    const hqBox = $("#o_hq"), mode = linkMode(l.url), lo = {...opts, mode, layout: layoutFor(mode)};
+    if (hqBox && !hqBox.dataset.touched) lo.hq = mode !== "clips" || opts.hq;
+    try { await send("/api/jobs", {url: l.url, options: lo, creator: who}); l.state = "done"; started++; }
     catch (e) { l.state = "bad"; l.msg = e.message; failed++; }
     l.sending = false; drawAtt();
   }
@@ -1689,6 +2026,9 @@ function clipHtml(j, c) {
     <div class="clip-body">
       <div class="hook">${esc(c.hook || "Untitled clip")}</div>
       <div class="ttl">${esc(c.title)}</div>
+      ${(c.hashtags || []).length ? `<div class="tags" title="${esc(c.hashtags.map(h => "#" + h).join(" "))}">${esc(c.hashtags.slice(0, 4).map(h => "#" + h).join(" "))}${c.hashtags.length > 4 ? ` +${c.hashtags.length - 4}` : ""}</div>` : ""}
+      ${c.no_cam && c.status === "done" ? `<div class="cam-note">${ic("warn")}<span>No webcam found. <button type="button" data-act="openclip" ${a}>Mark it</button></span></div>` : ""}
+      ${c.no_bg && c.status === "done" ? `<div class="cam-note">${ic("warn")}<span>No gameplay video yet. <button type="button" data-act="openclip" ${a}>Add one</button></span></div>` : ""}
       ${postPills(c) ? `<div class="row" style="gap:4px">${postPills(c)}</div>` : ""}
       <div class="clip-foot">
         ${busyClip ? "" : `<label class="selck" title="Select this clip"><input type="checkbox" data-sel="${key}" ${sel().has(key) ? "checked" : ""} aria-label="Select this clip"></label>`}
@@ -1737,6 +2077,7 @@ function jobHtml(j) {
   const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
   return `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3>${esc(j.title || j.source.name)}</h3><p class="sub">${meta}</p></div></div>
       <div class="row" style="flex-wrap:nowrap;gap:4px">${busy ? "" : `
+        ${j.original ? `<a class="btn sm ghost" href="/media/${esc(j.id)}/original.mp4?download=1" title="Download the clip exactly as it came, before any changes">${ic("down")}Original</a>` : ""}
         ${j.clips.some(c => c.status === "done") ? `<button class="btn sm icon ghost" data-act="dlall" data-j="${j.id}" title="Download all clips of this video" aria-label="Download all clips of this video">${ic("down")}</button>` : ""}
         <button class="btn sm icon ghost" data-act="deljob" data-j="${j.id}" title="Delete" aria-label="Delete this video and its clips">${ic("trash")}</button>
         <label class="selck" title="Select this video and its clips"><input type="checkbox" data-sel="j:${j.id}" ${sel().has("j:" + j.id) ? "checked" : ""} aria-label="Select this video"></label>`}</div></div>
@@ -1938,6 +2279,7 @@ function drawOverview() {
         ${barChart(o.daily || [])}</div>
       ${aiCard()}
     </div>
+    ${bestTimesCard()}
     ${steps.length ? `<div class="card"><div class="card-head"><div><h2>Next steps</h2><p class="sub">Finish setting up PeakCut</p></div></div>
       <div class="steps across">${steps.map((x, i) => `<button class="step" data-act="step" data-to="${esc(x[2])}"><span class="n">${i + 1}</span><span><b>${esc(x[0])}</b><span class="d">${esc(x[1])}</span></span>${ic("arrowr")}</button>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-head"><div><h2>Creators</h2><p class="sub">Each creator's status and results</p></div></div>
@@ -2137,35 +2479,1206 @@ function drawClipDlg(full) {
     : c.status === "error" ? `<div class="err" style="padding:20px;text-align:center">${esc(c.error || "Could not make this clip.")}</div>`
     : `<span class="making">${c.status === "rendering" ? "Making this clip…" : "Waiting its turn…"}</span>`;
   if (full) {
-    dlg.innerHTML = `<div class="editor"><div class="stage" id="stage">${stage}</div>
+    dlg.innerHTML = `<div class="editor"><div class="stage" id="stage"><div class="stage-main" id="stageMain">${stage}</div><div class="stage-tools" id="stageTools"></div></div>
       <div class="panel">
         <div class="job-head" style="margin:0"><div><span class="badge ${scoreCls(c.score)}" style="position:static">${c.judges ? "Words " + c.judges.words + (c.judges.reaction ? " · Reaction " + c.judges.reaction : "") : c.score ? "Score " + c.score : "Clipped by hand"}</span>
           <p class="sub" style="margin-top:8px">${esc(c.reason || "")}</p></div><button class="btn icon ghost" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
         <h3>On the video</h3>
-        <label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
+        <div class="hook-row"><label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
+          <button type="button" class="btn sm" data-act="hookideas" data-newk="ideas" title="Let the AI suggest three headings">${ic("bulb")}Ideas${newTag("ideas")}</button></div>
+        <div class="hook-ideas" id="hookideas"></div>
         <label class="sw"><input type="checkbox" data-f="captions" data-caption-toggle ${c.captions === false ? "" : "checked"}>Generate captions</label>
+        <div class="capedit" id="capedit"><button type="button" class="btn sm" data-act="capedit">${ic("chat")}${c.edited_span ? "Edit the caption words again" : "Fix caption words"}</button>
+          ${c.edited_span ? `<span class="help">Your corrected captions are used.</span>` : ""}</div>
         <div class="two"><label class="f">Caption style<select data-f="style" data-caption-style ${c.captions === false ? "disabled" : ""}>${opts(S.status.styles, c.style)}</select></label>
           <label class="f">Layout<select data-f="layout">${opts(S.status.layouts, c.layout)}</select></label></div>
+        <div id="followbox" data-newk="follow" ${FOLLOW_LAYOUTS.includes(c.layout) ? "" : "hidden"}><label class="sw"><input type="checkbox" data-f="follow" ${c.follow ? "checked" : ""}>
+          <span>Follow the person as they move${newTag("follow")}<small>The frame glides along with whoever is in its middle</small></span></label></div>
+        <div class="cam-pick" id="campick" ${FACECAM_LAYOUTS.includes(c.layout) ? "" : "hidden"}>
+          <p class="help">${c.no_cam ? "<b>PeakCut couldn't find the webcam in this video</b>, so this clip was made with the whole picture. " : ""}Drag a box around the streamer's webcam, then press Save and re-make.</p>
+          <div class="cam-frame" id="camframe"><img src="/api/jobs/${esc(j.id)}/clips/${esc(c.id)}/frame" alt="A frame from the video: drag a box around the webcam" draggable="false"><i class="cam-box" id="cambox" hidden></i></div></div>
+        <div class="cam-pick" id="splitpick" ${c.layout === "split" ? "" : "hidden"}>
+          <p class="help">${c.no_bg ? "<b>This clip was made with the whole picture, because there was no gameplay video to put below it.</b> " : ""}Drag the picture to choose what shows on top, and zoom in or out. A gameplay video plays below it, with its sound off.</p>
+          <div class="frame-view" id="fview"><img class="fv-bg" src="/api/jobs/${esc(j.id)}/clips/${esc(c.id)}/frame" alt="" draggable="false">
+            <img class="fv-img" id="fvimg" src="/api/jobs/${esc(j.id)}/clips/${esc(c.id)}/frame" alt="A frame from the video: drag it to choose what shows on top" draggable="false"></div>
+          <div class="frame-zoom">${ic("minus")}<input type="range" id="fzoom" min="0" max="100" step="1" aria-label="Zoom">${ic("plus")}
+            <button type="button" class="btn sm ghost" data-act="framefill">Fill</button><button type="button" class="btn sm ghost" data-act="framewhole">Whole picture</button></div>
+          <div id="gamepick"></div></div>
+        <details class="pro-g" id="blurg" data-newk="blur"><summary><span class="pro-h">Blur something${newTag("blur")}</span>
+            <span class="pro-n" id="blurn"></span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
+          <div class="pro-body"><p class="help">Drag a box over a face, a sign or a phone number. It follows what it covers as it moves. Then press Save and re-make.</p>
+            <div class="blur-frame" id="blurframe"><img src="/api/jobs/${esc(j.id)}/clips/${esc(c.id)}/frame" alt="A frame from the video: drag a box over what to blur" draggable="false"><span id="blurboxes"></span></div>
+            <div class="blur-list" id="blurlist"></div></div></details>
+        <h3>Pro editing</h3>
+        ${proSwitches(c, k => `data-f="${k}"`)}
+        <div class="xtras"><label class="sw"><input type="checkbox" data-f="hq" ${c.hq ? "checked" : ""}>Top quality <small>sharpest, slower</small></label></div>
+        ${c.status === "done" ? `<h3>Sound effects</h3><div class="tool-row" data-newk="sounds"><div><b>Put sound effects on the clip${newTag("sounds")}</b>
+          <span class="help" id="sxcount">${soundCount(c)}</span></div>
+          <button type="button" class="btn sm" data-act="sxopen">${ic("radio")}Open</button></div>` : ""}
+        <h3>Trim${newTag("wave")}</h3>
+        <div class="trim" id="trim" hidden data-newk="wave"><div class="trim-strip" id="tstrip"><img alt="Pictures across the clip: drag the orange edges to trim it" draggable="false">
+          <img class="trim-wave" id="twave" hidden alt="" title="The sound: tall where it is loud, flat where it is quiet">
+          <i class="trim-sel" id="tsel"><b class="trim-h" data-h="start" aria-hidden="true"></b><b class="trim-h" data-h="end" aria-hidden="true"></b></i><span id="tcuts"></span><span id="tcold"></span></div>
+          <div class="trim-info" id="tinfo"></div>
+          <div class="trim-cuts"><button type="button" class="btn sm" data-act="addcut">${ic("scissors")}Cut out a part</button><div class="cut-list" id="cutlist"></div></div>
+          <div class="cold-row" id="coldrow" hidden></div></div>
         <div class="two"><label class="f">Start (seconds)<input data-f="start" type="number" step="0.5" value="${c.start}"></label>
           <label class="f">End (seconds)<input data-f="end" type="number" step="0.5" value="${c.end}"></label></div>
         <h3>Post text</h3>
         <label class="f">Title<input data-f="title" value="${esc(c.title)}"></label>
         <label class="f">Description<textarea data-f="description" rows="2">${esc(c.description)}</textarea></label>
-        <button class="btn" data-act="remake">${ic("scissors")}Save and re-make clip</button>
+        <label class="f">Hashtags<textarea data-f="hashtags" rows="3">${esc((c.hashtags || []).map(h => "#" + h).join(" "))}</textarea></label>
+        <p class="help" style="margin-top:-8px">Strongest first. When posting, Instagram gets the first 5, TikTok the first 8 and YouTube the first 12.</p>
+        ${c.remake_error ? `<p class="help" style="color:var(--brand-deep)">The last re-make didn't work, so the clip is as it was: ${esc(c.remake_error)}</p>` : ""}
+        <div class="row"><button class="btn" data-act="preview">${ic("play")}Preview</button>
+          <button class="btn" data-act="remake">${ic("scissors")}Save and re-make clip</button></div>
+        <p class="help" style="margin-top:-8px">Preview makes a quick, smaller version with your changes, without saving them.</p>
         <h3>Post it</h3>
+        ${c.status === "done" ? `<div class="tool-row" data-newk="thumbs"><div><b>Thumbnail maker${newTag("thumbs")}</b>
+          <span class="help">An eye-catching thumbnail for YouTube, or a cover for Shorts and TikTok</span></div>
+          <button type="button" class="btn sm" data-act="thopen">${ic("eye")}Open</button></div>` : ""}
         <div id="dposts" class="row" style="gap:4px"></div>
         ${S.accounts.length ? `<div class="row">${S.accounts.map(a => `<label class="ck"><input type="checkbox" data-pacc value="${esc(a.id)}">${esc(a.label)} · ${esc(a.name)}</label>`).join("")}</div>
           <div class="row"><button class="btn primary" data-act="postnow">${ic("send")}Post now</button><button class="btn" data-act="postqueue">Add to queue</button></div>`
           : `<p class="help">No accounts connected yet. Connect one in Settings.</p>`}
+        <div id="verbox">${versionsHtml(j, c)}</div>
         <div class="row" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--line)">
           ${c.status === "done" ? `<a class="btn" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}
           <button class="btn" data-act="copy" data-j="${j.id}" data-c="${esc(c.id)}">${ic("copy")}Copy post text</button></div>
       </div></div>`;
-  } else if (D.sig !== sig) $("#stage").innerHTML = stage;
+    // the webcam as it is known now, as parts of the frame; drawing a new box replaces it
+    D.box = c.facecam && j.width && j.height ? [c.facecam[0] / j.width, c.facecam[1] / j.height, c.facecam[2] / j.width, c.facecam[3] / j.height] : null;
+    D.boxSet = false;
+    D.cap = null;
+    drawCamBox();
+    D.fk = j.width && j.height ? j.width * SPLIT_TOP / (1080 * j.height) : 16 / 9 * SPLIT_TOP / 1080;
+    D.frame = fitFrame(c.frame, D.fk); D.frameSet = false; D.bg = c.bg || "";
+    D.bgAt = c.bg && c.bg_at != null ? c.bg_at : null; D.bgAtSet = false;
+    D.bgSpeed = Number(c.bg_speed) || 1; D.bgSpeedSet = false;
+    drawFrame();
+    if (S.game == null) loadGames(); else drawGames();
+    D.skip = (c.skip || []).map(x => [...x]);
+    D.cold = (c.cold_hand || c.cold_used) ? [...(c.cold_hand || c.cold_used)] : null; D.coldSet = false; D.coldReset = false;
+    D.blurs = (c.blurs || []).map(b => ({box: [...b.box], follow: b.follow !== false})); D.blurSet = false;
+    D.look = false; D.hookPos = null; D.capPos = null; D.posSet = false; D.posReset = false; D.lookWords = null;
+    D.sounds = null; D.soundSet = false;
+    drawBlurs();
+    loadStrip(j, c);
+  } else if (D.sig !== sig) {
+    if (!D.look) $("#stageMain").innerHTML = stage;
+    put($("#verbox"), versionsHtml(j, c));
+  }
   D.sig = sig;
+  drawStageTools();
   put($("#dposts"), postPills(c));
 }
-$("#clipdlg").addEventListener("close", () => { $("#clipdlg").innerHTML = ""; D.jid = null; });
+/* ============================================================ new features (each marked "New" in the page) */
+const FOLLOW_LAYOUTS = ["split", "crop"];
+
+/* ---- new: the sound under the trim pictures, so quiet and loud parts can be seen */
+async function loadWave(j, c) {
+  try {
+    const r = await fetch(`/api/jobs/${j.id}/clips/${c.id}/wave`);
+    if (!r.ok || D.cid !== c.id) return;
+    const blob = await r.blob();
+    const url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+    const w = $("#twave"); if (!w || D.cid !== c.id) return;
+    w.src = url; w.hidden = false;
+  } catch {}
+}
+
+/* ---- new: earlier versions of a clip, kept when it is re-made, to play or go back to */
+function versionsHtml(j, c) {
+  const vs = c.versions || []; if (!vs.length) return "";
+  const m = `/media/${j.id}/`;
+  return `<details class="versions" data-newk="versions"><summary>${ic("clock")}Earlier versions (${vs.length})${newTag("versions")}</summary>
+    ${vs.map(v => `<div class="ver-row"><img src="${m}${esc(v.cover)}" alt=""><span>Made ${esc(when(v.at))}</span>
+      <button type="button" class="btn sm ghost" data-act="verplay" data-file="${esc(v.file)}">${ic("play")}Play</button>
+      <button type="button" class="btn sm" data-act="verback" data-v="${v.v}">Go back to this</button></div>`).join("")}
+    <p class="help" style="padding:0 12px 10px">The last ${vs.length > 1 ? vs.length + " versions are" : "version is"} kept. Going back keeps the current one here too.</p></details>`;
+}
+
+/* ---- new: blur boxes, drawn on a frame of the clip */
+function drawBlurs() {
+  const boxes = $("#blurboxes"), list = $("#blurlist"), n = $("#blurn"); if (!boxes) return;
+  boxes.innerHTML = (D.blurs || []).map(({box: [x, y, w, h]}, i) =>
+    `<i class="blur-box" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%">${i + 1}</i>`).join("");
+  list.innerHTML = (D.blurs || []).map((b, i) => `<span class="blur-pill">Box ${i + 1}
+    <button type="button" data-act="blurfollow" data-i="${i}" title="Change whether it moves with what it covers">${b.follow ? "Follows it" : "Stays still"}</button>
+    <button type="button" data-act="blurdel" data-i="${i}" aria-label="Remove box ${i + 1}">${ic("x")}</button></span>`).join("");
+  if (n) { const k = (D.blurs || []).length; n.textContent = k ? `${k} box${k > 1 ? "es" : ""}` : "None"; n.classList.toggle("on", k > 0); }
+}
+document.addEventListener("pointerdown", e => {
+  const f = e.target.closest?.("#blurframe"); if (!f) return;
+  e.preventDefault();
+  if ((D.blurs || []).length >= 5) return toast("A clip can have at most 5 blurred boxes. Remove one first.", "bad");
+  const r = f.getBoundingClientRect(), clamp = v => Math.min(1, Math.max(0, v));
+  const at = ev => [clamp((ev.clientX - r.left) / r.width), clamp((ev.clientY - r.top) / r.height)];
+  const [x0, y0] = at(e), mine = {box: [x0, y0, 0, 0], follow: true};
+  D.blurs = [...(D.blurs || []), mine];
+  f.setPointerCapture(e.pointerId);
+  const move = ev => { const [x1, y1] = at(ev); mine.box = [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]; drawBlurs(); };
+  const up = () => {
+    f.removeEventListener("pointermove", move); f.removeEventListener("pointerup", up); f.removeEventListener("pointercancel", up);
+    if (mine.box[2] < 0.02 || mine.box[3] < 0.02) D.blurs = D.blurs.filter(b => b !== mine);    // a click, not a box
+    else D.blurSet = true;
+    drawBlurs();
+  };
+  f.addEventListener("pointermove", move); f.addEventListener("pointerup", up); f.addEventListener("pointercancel", up);
+});
+
+/* ---- new: the live look. The clip's own picture without text, with the heading and captions drawn on it by the
+   page in the clip's fonts and colours, so a change shows as it is typed. Both can be dragged up or down. */
+const LOOK_FONT = {"Poppins-ExtraBold.ttf": "PK Poppins", "Anton-Regular.ttf": "PK Anton", "ArchivoBlack-Regular.ttf": "PK Archivo"};
+function lookDefaults(layout, c) {                // where they sit unless moved, as parts of the height
+  if (c && c.pos_used && layout === c.layout && c.hook_pos == null && c.cap_pos == null) return c.pos_used;
+  if (layout === "split") return [0.5, (960 + 960 * 0.62) / 1920];
+  if (layout === "stack") return [0.4, 0.78];
+  if (layout === "crop" || layout === "gameplay") return [300 / 1920, 1380 / 1920];
+  return [0.16, 0.8];
+}
+function drawStageTools() {
+  const t = $("#stageTools"), c = thisClip(); if (!t || !c) return;
+  t.innerHTML = c.status === "done" && S.status.looks
+    ? `<button type="button" class="btn sm" data-act="looktoggle" data-newk="look" aria-pressed="${!!D.look}" title="See the text on the clip as you change it, and drag it into place">${ic(D.look ? "play" : "eye")}${D.look ? "Back to the video" : "Live look"}${D.look ? "" : newTag("look")}</button>` : "";
+}
+async function openLook() {
+  D.look = true; drawStageTools(); drawLook();
+  if (!D.lookWords) {
+    try {
+      const r = await api(`/api/jobs/${D.jid}/clips/${D.cid}/words`);
+      D.lookWords = (r.words || []).map(w => String(w.w || "").replace(/[.,;:!?]+$/, "")).filter(Boolean).slice(0, 3);
+    } catch { D.lookWords = []; }
+    if (D.look) drawLook();
+  }
+}
+function drawLook() {
+  const main = $("#stageMain"), c = thisClip(), j = jobOf(D.jid), L = S.status.looks;
+  if (!D.look || !main || !c || !j || !L) return;
+  const val = k => $(`#clipdlg [data-f="${k}"]`);
+  const layout = val("layout")?.value || c.layout, style = val("style")?.value || c.style;
+  const hook = val("hook")?.value ?? c.hook, capsOn = val("captions")?.checked ?? true;
+  const [dh, dc] = lookDefaults(layout, c);
+  const hy = D.hookPos ?? (D.posReset ? null : c.hook_pos) ?? dh, cy = D.capPos ?? (D.posReset ? null : c.cap_pos) ?? dc;
+  const cs = L.caps[style] || L.caps.bounce, outline = ["stack", "split"].includes(layout), hs = outline ? L.outline : L.box;
+  const words = D.lookWords && D.lookWords.length ? D.lookWords : ["THIS", "IS", "LIVE"];
+  const moved = D.posSet || (!D.posReset && (c.hook_pos != null || c.cap_pos != null));
+  main.innerHTML = `<div class="look" id="look"><img id="lookpic" src="/media/${esc(j.id)}/${esc(c.id)}.look.jpg?v=${c.version}" alt="">
+    ${hook.trim() ? `<div class="lk-item lk-hook ${outline ? "outline" : "box"}" data-drag="hook" title="Drag up or down"
+      style="top:${hy * 100}%;font-family:'${LOOK_FONT[hs.font]}';font-size:calc(var(--k)*${hs.em}px);max-width:calc(var(--k)*${hs.max_w + (outline ? 0 : 2 * hs.pad_x)}px);width:max-content;--ol:${hs.outline || 0}">${esc(hook)}</div>` : ""}
+    ${capsOn ? `<div class="lk-item lk-cap" data-drag="cap" title="Drag up or down"
+      style="top:${cy * 100}%;font-family:'${LOOK_FONT[cs.font]}';font-size:calc(var(--k)*${cs.em}px);--ol:${cs.outline};color:${cs.base};text-transform:${cs.upper ? "uppercase" : "none"};white-space:nowrap">${words.map((w, i) => i === 1 ? `<b style="color:${cs.active}">${esc(w)}</b>` : esc(w)).join(" ")}</div>` : ""}
+    <div class="look-tip" id="looktip">Drag the big text or the captions up or down. Then Save and re-make.${moved ? `<button type="button" data-act="lookreset">Put them back</button>` : ""}</div></div>`;
+  const look = $("#look");
+  look.style.setProperty("--k", String(look.clientHeight / 1920));
+  $("#lookpic").addEventListener("error", e => {        // made before the live look: the cover, which has its old text on it
+    e.target.src = `/media/${j.id}/${c.cover}?v=${c.version}`;
+    const tip = $("#looktip"); if (tip) tip.firstChild.textContent = "Made before the live look, so its old text shows underneath. Re-make it once for a clean picture. ";
+  }, {once: true});
+}
+window.addEventListener("resize", () => { const l = $("#look"); if (l) l.style.setProperty("--k", String(l.clientHeight / 1920)); });
+document.addEventListener("input", e => { if (D.look && e.target.matches?.('#clipdlg [data-f="hook"]')) drawLook(); });
+document.addEventListener("change", e => { if (D.look && e.target.matches?.('#clipdlg [data-f="style"], #clipdlg [data-f="layout"], #clipdlg [data-f="captions"]')) drawLook(); });
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest?.("#look [data-drag]"); if (!el) return;
+  e.preventDefault();
+  const look = $("#look"), r = look.getBoundingClientRect(), which = el.dataset.drag;
+  el.setPointerCapture(e.pointerId);
+  const move = ev => {
+    const y = Math.min(0.95, Math.max(0.05, (ev.clientY - r.top) / r.height));
+    if (which === "hook") D.hookPos = Math.round(y * 1000) / 1000; else D.capPos = Math.round(y * 1000) / 1000;
+    D.posSet = true; el.style.top = y * 100 + "%";
+  };
+  const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); drawLook(); };
+  el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+});
+
+/* ---- new: three headings from the AI to pick from */
+async function hookIdeas(btn) {
+  const box = $("#hookideas"); if (!box) return;
+  btn.disabled = true; const label = btn.innerHTML; btn.innerHTML = `${ic("bulb")}Thinking…`;
+  try {
+    const r = await send(`/api/jobs/${D.jid}/clips/${D.cid}/headings`, {});
+    box.innerHTML = (r.headings || []).length
+      ? r.headings.map(h => `<button type="button" data-act="usehook" data-h="${esc(h)}" title="Use this heading">${esc(h)}</button>`).join("")
+      : "";
+    if (!(r.headings || []).length) toast("The AI had no ideas for this one.", "bad");
+  } finally { btn.disabled = false; btn.innerHTML = label; }
+}
+
+/* ============================================================ new: the Sound effects window
+   A big timeline of the finished clip: sounds are dragged from the list onto it, moved, made louder or quieter,
+   and heard with the clip straight away (played here in the page), before the clip is made again with them. */
+const SX = {lib: null, by: {}, groups: [], tab: "Hits", bufs: new Map(), nodes: [], ac: null, marks: [], zoom: 1, dur: 0};
+const SX_FRAMES = 40, SX_TILE = 36, SX_LANE = 32;
+const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, "0")}`; };
+const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : `${+s.toFixed(1)}s`;
+function soundCount(c) {
+  const n = (c.sound_marks || []).length;
+  return n ? `${n} sound effect${n > 1 ? "s" : ""} on this clip` : "Booms, whooshes, air horns and more, exactly where you want them";
+}
+function sxCtx() {
+  if (!SX.ac) SX.ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (SX.ac.state === "suspended") SX.ac.resume();
+  return SX.ac;
+}
+function sxBuf(url) {
+  if (SX.bufs.has(url)) return SX.bufs.get(url);
+  const p = (async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("That sound couldn't be loaded.");
+    return await sxCtx().decodeAudioData(await r.arrayBuffer());
+  })();
+  SX.bufs.set(url, p); p.catch(() => SX.bufs.delete(url));
+  return p;
+}
+const sxUrl = k => `/api/sounds/${encodeURIComponent(k)}.wav`;
+const sxLen = k => SX.by[k]?.seconds || 0.5;
+async function sxHear(k) {
+  try { const b = await sxBuf(sxUrl(k)), ac = sxCtx(), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(); }
+  catch (e) { toast(e.message, "bad"); }
+}
+async function openSounds() {
+  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid);
+  if (!c || c.status !== "done") return;
+  $("#clipdlg video")?.pause();
+  Object.assign(SX, {jid: j.id, cid: c.id, sel: null, zoom: 1, dur: c.length || 0, baked: !!c.sounds_baked, base: null, changed: false,
+                     version: c.version, drag: null, mdrag: null, scrub: false});
+  SX.marks = (c.sound_marks || []).map((m, i) => ({k: m.k, t: m.t, v: m.v ?? 1, id: i + 1}));
+  SX.next = SX.marks.length + 1;
+  const base = `/api/jobs/${esc(j.id)}/clips/${esc(c.id)}`;
+  const dlg = $("#sxdlg");
+  dlg.innerHTML = `<div class="bw">
+    <div class="bw-head"><h2>Sound effects</h2><span class="help">Drag a sound from the list onto the timeline, or press + to put it where the orange line is. Press Play to hear it with the clip.</span>
+      <button type="button" class="btn icon ghost" data-act="sxclose" aria-label="Close">${ic("x")}</button></div>
+    <div class="sx-main">
+      <div class="sx-stage"><video id="sxvid" playsinline preload="auto" title="Click to play or pause"></video></div>
+      <div class="sx-lib"><div class="sx-tabs" id="sxtabs"></div><div class="sx-list" id="sxlist"><div class="sx-empty">Getting the sounds ready…</div></div></div>
+    </div>
+    <div class="sx-bar">
+      <button type="button" class="btn sm" data-act="sxplay" id="sxplaybtn">${ic("play")}Play</button>
+      <span class="sx-time" id="sxtime">0:00.0 / ${fmtT(SX.dur)}</span>
+      <label class="sx-zoom" title="Make the timeline wider to place sounds more exactly">${ic("minus")}<input type="range" id="sxzoom" min="1" max="10" step="0.5" value="1" aria-label="Zoom the timeline">${ic("plus")}</label>
+      <div class="sx-sel" id="sxsel"></div>
+    </div>
+    <div class="sx-tl" id="sxtl"><div class="sx-inner" id="sxinner">
+      <div class="sx-ruler" id="sxruler"></div>
+      <div class="sx-pics" id="sxpics"></div>
+      <img class="sx-wave" id="sxwave" alt="" hidden>
+      <div class="sx-lanes" id="sxlanes"></div>
+      <i class="sx-head" id="sxhead"></i>
+    </div></div>
+    <div class="bw-foot"><span class="help" id="sxnote"></span><button type="button" class="btn" data-act="sxclose">Cancel</button>
+      <button type="button" class="btn primary" data-act="sxsave">${ic("scissors")}Save and re-make clip</button></div></div>`;
+  dlg.showModal(); seenNew("sounds");
+  const v = $("#sxvid");
+  v.src = `/media/${esc(j.id)}/${esc(c.file)}?v=${c.version}`;
+  v.muted = SX.baked;               // the clip's own sound already has the old effects in it: the sound without them plays instead
+  v.addEventListener("loadedmetadata", () => { if (isFinite(v.duration) && v.duration > 0) { SX.dur = v.duration; sxDraw(); } });
+  v.addEventListener("play", () => { sxPlayBtn(); sxStart(); });
+  v.addEventListener("pause", () => { sxPlayBtn(); sxStop(); });
+  v.addEventListener("seeking", sxStop);
+  v.addEventListener("seeked", () => { if (!v.paused) sxStart(); });
+  v.addEventListener("click", sxToggle);
+  const wave = $("#sxwave");
+  wave.onload = () => { wave.hidden = false; };
+  wave.src = `${base}/timeline-wave?v=${c.version}`;
+  SX.pics = `${base}/timeline?v=${c.version}`;
+  $("#sxzoom").addEventListener("input", e => {
+    const tl = $("#sxtl"), at = $("#sxvid").currentTime;
+    SX.zoom = Number(e.target.value); sxDraw();
+    tl.scrollLeft = at * SX.pps - tl.clientWidth / 2;
+  });
+  sxDraw(); requestAnimationFrame(sxLoop);
+  for (const m of SX.marks) sxBuf(sxUrl(m.k)).catch(() => {});
+  try {
+    const r = await api("/api/sounds");
+    SX.groups = r.groups; SX.lib = r.sounds; SX.longest = r.longest; SX.by = Object.fromEntries(r.sounds.map(x => [x.k, x]));
+    if (!SX.groups.includes(SX.tab)) SX.tab = SX.groups[0];
+    sxLib(); sxMarks();
+  } catch (e) { const l = $("#sxlist"); if (l) l.innerHTML = `<div class="sx-empty">${esc(e.message)}</div>`; }
+}
+function sxLib() {
+  const box = $("#sxlist"), tabs = $("#sxtabs"); if (!box || !SX.lib) return;
+  tabs.innerHTML = SX.groups.map(g => `<button type="button" data-act="sxtab" data-g="${esc(g)}" aria-pressed="${g === SX.tab}">${esc(g)}</button>`).join("");
+  let html = SX.lib.filter(x => x.group === SX.tab).map(x => `<div class="sx-item" data-sk="${esc(x.k)}" title="Drag onto the timeline, or click to listen">
+      <button type="button" data-act="sxhear" data-k="${esc(x.k)}" aria-label="Listen to ${esc(x.name)}">${ic("play")}</button>
+      <span class="ic">${esc(x.icon)}</span><span class="nm">${esc(x.name)}</span><small>${Number(x.seconds).toFixed(1)} s</small>
+      ${x.group === "Yours" ? `<button type="button" data-act="sxdelown" data-k="${esc(x.k)}" aria-label="Remove ${esc(x.name)}" title="Remove this sound">${ic("trash")}</button>` : ""}
+      <button type="button" data-act="sxadd" data-k="${esc(x.k)}" aria-label="Put ${esc(x.name)} at the orange line" title="Put it where the orange line is">${ic("plus")}</button></div>`).join("");
+  if (SX.tab === "Yours") {
+    html = `<div class="sx-own"><button type="button" class="btn sm" data-act="sxupload">${ic("up")}Add a sound file</button>
+      <span class="help">mp3, wav, ogg or m4a, up to ${SX.longest || 15} seconds. Only add sounds you have the right to use.</span>
+      <input type="file" id="sxfile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" hidden></div>` + (html || `<div class="sx-empty">No sounds of your own yet.</div>`);
+  }
+  box.innerHTML = html;
+}
+function sxPps() { const w = ($("#sxtl")?.clientWidth || 800) - 2; return Math.max(4, w / Math.max(SX.dur, 1)) * SX.zoom; }
+function sxDraw() {
+  if (!SX.dur || !$("#sxinner")) return;
+  const pps = SX.pps = sxPps(), W = Math.max(1, Math.ceil(SX.dur * pps));
+  $("#sxinner").style.width = W + "px";
+  const step = [0.5, 1, 2, 5, 10, 15, 30, 60].find(x => x * pps >= 56) || 60;
+  let r = "";
+  for (let t = 0; t <= SX.dur + 1e-6; t += step) r += `<i style="left:${(t * pps).toFixed(1)}px"></i><span style="left:${Math.max(12, t * pps).toFixed(1)}px">${fmtS(t)}</span>`;
+  $("#sxruler").innerHTML = r;
+  let p = "";
+  for (let i = 0; i < Math.ceil(W / SX_TILE); i++) {
+    const t = (i + 0.5) * SX_TILE / pps, k = Math.min(SX_FRAMES - 1, Math.floor(t / SX.dur * SX_FRAMES));
+    p += `<b style="background-image:url('${SX.pics}');background-size:${SX_FRAMES * SX_TILE}px 64px;background-position:-${k * SX_TILE}px 0"></b>`;
+  }
+  $("#sxpics").innerHTML = p;
+  sxMarks();
+}
+function sxMarks() {
+  const el = $("#sxlanes"); if (!el || !SX.pps) return;
+  const ends = [];
+  let html = "";
+  for (const m of [...SX.marks].sort((a, b) => a.t - b.t)) {
+    const len = sxLen(m.k), s = SX.by[m.k];
+    let lane = ends.findIndex(e => e <= m.t + 0.01);
+    if (lane < 0) { lane = ends.length; ends.push(0); }
+    ends[lane] = m.t + len;
+    html += `<div class="sx-mark${SX.sel === m.id ? " sel" : ""}" data-mid="${m.id}" style="left:${(m.t * SX.pps).toFixed(1)}px;top:${lane * SX_LANE + 2}px;width:${Math.max(26, len * SX.pps).toFixed(1)}px"
+      title="${esc(s?.name || "Sound")} at ${fmtT(m.t)}">${esc(s?.icon || "🎵")} ${esc(s?.name || "Sound")}</div>`;
+  }
+  el.style.height = Math.max(2, ends.length + 1) * SX_LANE + "px";
+  el.innerHTML = html;
+  sxSel(); sxNote();
+}
+function sxSel() {
+  const box = $("#sxsel"); if (!box) return;
+  const m = SX.marks.find(x => x.id === SX.sel);
+  if (!m) { box.innerHTML = `<span class="help">${SX.marks.length ? "Click a sound on the timeline to move it, change how loud it is or remove it." : ""}</span>`; return; }
+  const s = SX.by[m.k];
+  box.innerHTML = `<b>${esc(s?.icon || "🎵")} ${esc(s?.name || "Sound")}</b><span class="help" id="sxselat">at ${fmtT(m.t)}</span>
+    <label class="sx-zoom">Loudness<input type="range" id="sxvol" min="0" max="200" step="5" value="${Math.round(m.v * 100)}" aria-label="How loud this sound is"></label>
+    <button type="button" class="btn sm ghost" data-act="sxdelmark">${ic("trash")}Remove</button>`;
+  $("#sxvol").addEventListener("input", e => { m.v = Number(e.target.value) / 100; SX.changed = true; sxNote(); });
+  $("#sxvol").addEventListener("change", () => sxStart());
+}
+function sxNote() {
+  const n = $("#sxnote"); if (!n) return;
+  const k = SX.marks.length;
+  n.textContent = (k ? `${k} sound effect${k > 1 ? "s" : ""} on the clip.` : "No sound effects on the clip yet.") + (SX.changed ? " Not saved yet." : "");
+}
+function sxChanged() { SX.changed = true; sxMarks(); sxStart(); }
+function sxAdd(k, t) {
+  if (!SX.dur || !SX.by[k]) return;
+  if (SX.marks.length >= 60) return toast("A clip can have at most 60 sound effects.", "bad");
+  const m = {k, t: Math.round(Math.min(Math.max(0, t), Math.max(0, SX.dur - 0.05)) * 1000) / 1000, v: 1, id: SX.next++};
+  SX.marks.push(m); SX.sel = m.id;
+  sxBuf(sxUrl(k)).catch(() => {});
+  sxChanged();
+  const v = $("#sxvid"); if (v && v.paused) sxHear(k);
+}
+function sxDelete() {
+  if (SX.sel == null) return;
+  SX.marks = SX.marks.filter(x => x.id !== SX.sel); SX.sel = null; sxChanged();
+}
+async function sxDeleteOwn(k) {
+  const used = SX.marks.filter(m => m.k === k).length;
+  if (!await ask("Remove this sound?", used ? `It is on this clip ${used} time${used > 1 ? "s" : ""}; it is taken off too.` : "It is removed from your sounds.", "Remove", true)) return;
+  try {
+    const r = await api(`/api/sounds/${encodeURIComponent(k)}`, {method: "DELETE"});
+    SX.lib = SX.lib.filter(x => x.group !== "Yours").concat(r.sounds); delete SX.by[k];
+    if (used) { SX.marks = SX.marks.filter(m => m.k !== k); sxChanged(); }
+    sxLib();
+  } catch (e) { toast(e.message, "bad"); }
+}
+async function sxUpload(file) {
+  if (!file) return;
+  const fd = new FormData(); fd.append("file", file);
+  const n = $("#sxlist .sx-own .help"); if (n) n.textContent = "Adding your sound…";
+  try {
+    const r = await api("/api/sounds", {method: "POST", body: fd});
+    SX.lib = SX.lib.filter(x => x.group !== "Yours").concat(r.sounds);
+    for (const x of r.sounds) SX.by[x.k] = x;
+    toast(`Added "${r.sound.name}". Drag it onto the timeline.`, "ok");
+  } catch (e) { toast(e.message, "bad"); }
+  sxLib();
+}
+function sxPlayBtn() { const b = $("#sxplaybtn"), v = $("#sxvid"); if (b && v) b.innerHTML = v.paused ? `${ic("play")}Play` : `${ic("pause")}Pause`; }
+function sxToggle() { const v = $("#sxvid"); if (!v) return; sxCtx(); if (v.paused) { if (v.ended || v.currentTime >= SX.dur - 0.05) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }
+function sxStop() { for (const n of SX.nodes) { try { n.stop(); } catch {} } SX.nodes = []; SX.token = (SX.token || 0) + 1; }
+function sxBase() {
+  if (!SX.base) { SX.base = sxBuf(`/media/${SX.jid}/${SX.cid}.base.m4a?v=${SX.version}`); SX.base.catch(() => { SX.base = null; }); }
+  return SX.base;
+}
+function sxStart() {
+  const v = $("#sxvid");
+  sxStop();
+  if (!v || v.paused) return;
+  const ac = sxCtx(), token = SX.token;
+  // each sound starts from where the clip is when it is ready, so a sound still loading is never out of step
+  const play = (buf, gain, at) => {
+    if (token !== SX.token || v.paused) return;
+    const off = v.currentTime - at;
+    if (off >= buf.duration) return;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buf; g.gain.value = gain; s.connect(g).connect(ac.destination);
+    if (off >= 0) s.start(ac.currentTime, off); else s.start(ac.currentTime - off);
+    SX.nodes.push(s);
+  };
+  if (SX.baked) sxBase().then(b => play(b, 1, 0)).catch(() => { v.muted = false; });
+  for (const m of SX.marks) if (m.t + sxLen(m.k) > v.currentTime) sxBuf(sxUrl(m.k)).then(b => play(b, m.v, m.t)).catch(() => {});
+}
+function sxLoop() {
+  if (!$("#sxdlg").open) return;
+  const v = $("#sxvid");
+  if (v && SX.pps) {
+    const x = v.currentTime * SX.pps;
+    $("#sxhead").style.left = x + "px";
+    $("#sxtime").textContent = `${fmtT(v.currentTime)} / ${fmtT(SX.dur)}`;
+    const tl = $("#sxtl");
+    if (!v.paused && !SX.scrub && (x < tl.scrollLeft || x > tl.scrollLeft + tl.clientWidth - 40)) tl.scrollLeft = x - 60;
+  }
+  requestAnimationFrame(sxLoop);
+}
+const sxAt = e => { const tl = $("#sxtl"), r = tl.getBoundingClientRect(); return (e.clientX - r.left + tl.scrollLeft) / SX.pps; };
+const sxOver = e => { const r = $("#sxtl")?.getBoundingClientRect(); return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8; };
+document.addEventListener("pointerdown", e => {
+  if (!$("#sxdlg")?.open || e.button !== 0) return;
+  const item = e.target.closest?.(".sx-item");
+  if (item && !e.target.closest("button")) {                // a sound picked up from the list
+    e.preventDefault();
+    SX.drag = {k: item.dataset.sk, x: e.clientX, y: e.clientY, on: false, el: item};
+    item.setPointerCapture(e.pointerId);
+    return;
+  }
+  const mark = e.target.closest?.(".sx-mark");
+  if (mark) {                                                 // a sound on the timeline picked up to move it
+    e.preventDefault();
+    const m = SX.marks.find(x => x.id === Number(mark.dataset.mid)); if (!m) return;
+    SX.sel = m.id; $$("#sxlanes .sx-mark").forEach(x => x.classList.toggle("sel", x === mark)); sxSel();
+    SX.mdrag = {m, el: mark, x: e.clientX, t0: m.t, moved: false};
+    mark.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (e.target.closest?.("#sxinner")) {                      // anywhere else on the timeline: the orange line goes there
+    e.preventDefault();
+    const v = $("#sxvid"); SX.scrub = true;
+    v.currentTime = Math.min(Math.max(0, sxAt(e)), SX.dur);
+    if (SX.sel != null) { SX.sel = null; sxMarks(); }
+    $("#sxinner").setPointerCapture(e.pointerId);
+  }
+});
+document.addEventListener("pointermove", e => {
+  const g = SX.drag;
+  if (g) {
+    if (!g.on && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 5) {
+      g.on = true;
+      const s = SX.by[g.k];
+      g.ghost = document.createElement("div"); g.ghost.className = "sx-ghost"; g.ghost.textContent = `${s?.icon || ""} ${s?.name || "Sound"}`;
+      $("#sxdlg").append(g.ghost);
+    }
+    if (!g.on) return;
+    g.ghost.style.left = e.clientX + "px"; g.ghost.style.top = e.clientY + "px";
+    let drop = $("#sxdrop");
+    if (sxOver(e)) {
+      const tl = $("#sxtl"), r = tl.getBoundingClientRect();
+      if (e.clientX > r.right - 30) tl.scrollLeft += 14; else if (e.clientX < r.left + 30) tl.scrollLeft -= 14;
+      const t = Math.min(Math.max(0, sxAt(e)), SX.dur);
+      if (!drop) { drop = document.createElement("i"); drop.id = "sxdrop"; drop.className = "sx-drop"; $("#sxinner").append(drop); }
+      drop.style.left = t * SX.pps + "px"; drop.innerHTML = `<span>${fmtT(t)}</span>`;
+    } else if (drop) drop.remove();
+    return;
+  }
+  const md = SX.mdrag;
+  if (md) {
+    let t = md.t0 + (e.clientX - md.x) / SX.pps;
+    const head = $("#sxvid").currentTime;
+    if (Math.abs((t - head) * SX.pps) < 8) t = head;          // it clicks onto the orange line
+    t = Math.min(Math.max(0, t), Math.max(0, SX.dur - 0.05));
+    if (Math.abs(e.clientX - md.x) > 2) md.moved = true;
+    md.m.t = Math.round(t * 1000) / 1000;
+    md.el.style.left = md.m.t * SX.pps + "px";
+    const at = $("#sxselat"); if (at) at.textContent = `at ${fmtT(md.m.t)}`;
+    return;
+  }
+  if (SX.scrub) { const v = $("#sxvid"); if (v) v.currentTime = Math.min(Math.max(0, sxAt(e)), SX.dur); }
+});
+document.addEventListener("pointerup", e => {
+  const g = SX.drag;
+  if (g) {
+    SX.drag = null;
+    g.ghost?.remove(); $("#sxdrop")?.remove();
+    if (g.on && sxOver(e)) sxAdd(g.k, sxAt(e));
+    else if (!g.on) sxHear(g.k);                              // just clicked: heard
+    return;
+  }
+  const md = SX.mdrag;
+  if (md) { SX.mdrag = null; if (md.moved) sxChanged(); return; }
+  SX.scrub = false;
+});
+document.addEventListener("change", e => { if (e.target.id === "sxfile") sxUpload(e.target.files[0]); });
+document.addEventListener("keydown", e => {
+  if (!$("#sxdlg")?.open || e.target.matches?.("input:not([type=range]), textarea")) return;
+  if (e.key === " " && !e.target.matches?.("button")) { e.preventDefault(); return sxToggle(); }
+  const m = SX.marks.find(x => x.id === SX.sel); if (!m) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); return sxDelete(); }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.matches?.("input")) {
+    e.preventDefault();
+    m.t = Math.round(Math.min(Math.max(0, m.t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05)), SX.dur - 0.05) * 1000) / 1000;
+    sxChanged();
+  }
+});
+addEventListener("resize", () => { if ($("#sxdlg")?.open) sxDraw(); });
+function sxShut() {
+  sxStop();
+  const v = $("#sxvid"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+  $("#sxdlg").close();
+}
+async function closeSounds() {
+  if (SX.changed && !await ask("Leave without saving?", "The sound effects you placed are not kept.", "Leave", true)) return;
+  sxShut();
+}
+$("#sxdlg").addEventListener("cancel", e => { e.preventDefault(); closeSounds(); });
+async function saveSounds(btn) {
+  D.sounds = SX.marks.map(m => ({k: m.k, t: Math.round(m.t * 1000) / 1000, v: Math.round(m.v * 100) / 100}));
+  D.soundSet = true;
+  btn.disabled = true;
+  try {
+    await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, clipChanges());
+    const n = $("#sxcount"); if (n) n.textContent = soundCount({sound_marks: D.sounds});
+    D.soundSet = false; D.sounds = null;      // saved on the clip now
+    sxShut();
+    toast("Re-making the clip with your sound effects…", "ok");
+    tick();
+  } catch (e) { toast(e.message, "bad"); }
+  finally { btn.disabled = false; }
+}
+
+/* ============================================================ new: the Thumbnail maker
+   The thumbnail is made on the server from a picture of the original video; every change here makes it again. */
+let TH = {};
+const TH_HELP = {bold: "Huge words over the picture", banner: "Words on a tilted colour strip", spotlight: "All dim but the person, circled",
+                 panel: "The person framed on a blurred background", versus: "Two moments side by side", clean: "The picture, smaller words"};
+const thBase = () => `/api/jobs/${TH.jid}/clips/${TH.cid}/thumbnail`;
+function thStart(hook) {
+  const ws = String(hook || "").replace(/\p{Extended_Pictographic}|️|‍/gu, "").toUpperCase().split(/\s+/).filter(Boolean).slice(0, 4);
+  let best = 0; ws.forEach((w, i) => { if (w.length > ws[best].length) best = i; });
+  return {text: ws.join(" "), marks: ws.length ? [best] : []};
+}
+async function openThumb() {
+  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid);
+  if (!c) return;
+  $("#clipdlg video")?.pause();
+  const hook = $('#clipdlg [data-f="hook"]')?.value ?? c.hook;
+  TH = {jid: j.id, cid: c.id, name: (c.title || c.hook || "clip").replace(/[^\w\- ]/g, "").trim().slice(0, 60) || "clip", n: 0, blob: null, key: "",
+        o: {shape: "wide", style: "bold", colour: "yellow", emoji: "", arrow: false, at: null, at2: null, focus: null, ...thStart(hook)}};
+  const dlg = $("#thdlg");
+  dlg.innerHTML = `<div class="bw">
+    <div class="bw-head"><h2>Thumbnail maker</h2><span class="help">Pick a moment, the words and a style. The thumbnail on the left changes as you go.</span>
+      <button type="button" class="btn icon ghost" data-act="thclose" aria-label="Close">${ic("x")}</button></div>
+    <div class="th-main"><div class="th-view" id="thview"><span class="making">Finding the best moments…</span></div><div class="th-side" id="thside"></div></div>
+    <div class="bw-foot"><span class="help" id="thsize"></span><button type="button" class="btn primary" data-act="thdown">${ic("down")}Download thumbnail</button></div></div>`;
+  dlg.showModal(); seenNew("thumbs");
+  try {
+    TH.info = await api(`${thBase()}/moments`);
+    const ms = TH.info.moments;
+    TH.o.at = ms[Math.floor((ms.length - 1) / 2)] ?? (TH.info.start + TH.info.end) / 2;
+    TH.o.at2 = ms.length > 1 ? ms[ms.length - 1] : TH.o.at;
+    TH.o.focus = TH.info.focus;
+    thSide(); thRender();
+  } catch (e) { $("#thview").innerHTML = `<div class="err" style="padding:20px;color:#fff">${esc(e.message)}</div>`; }
+}
+function thSide() {
+  const o = TH.o, info = TH.info, box = $("#thside"); if (!box || !info) return;
+  const btn = (k, v, label, small = "") => `<button type="button" data-act="thopt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${String(o[k]) === String(v)}">${label}${small ? `<small>${small}</small>` : ""}</button>`;
+  box.innerHTML = `
+    <div class="th-step"><h4><i>1</i>Shape</h4><div class="seg" style="background:var(--muted)">${btn("shape", "wide", "Wide", "YouTube video")}${btn("shape", "tall", "Tall", "Shorts, TikTok, Reels")}</div></div>
+    <div class="th-step"><h4><i>2</i>Picture</h4><div class="th-moms" id="thmoms"></div>
+      <label class="th-any">Any moment<input type="range" id="thany" min="${info.start}" max="${info.end - 0.1}" step="0.1" value="${o.at}" aria-label="Any moment of the clip"></label>
+      <div id="thafter" ${o.style === "versus" ? "" : "hidden"}><h4 style="margin-top:12px">The "after" picture</h4><div class="th-moms" id="thmoms2"></div></div>
+      <div class="th-focus" id="thfocus" title="Click the person or thing the thumbnail is about"><img alt="The chosen picture: click the person or thing the thumbnail is about"><i></i></div>
+      <p class="help">Click the person or thing it's about. The thumbnail centres on it and points at it.</p></div>
+    <div class="th-step"><h4><i>3</i>Words</h4>
+      <div class="th-row"><input id="thtext" maxlength="40" value="${esc(o.text)}" placeholder="2 to 4 words work best" aria-label="Thumbnail words">
+        <button type="button" class="btn sm" data-act="thideas" title="Let the AI suggest three">${ic("bulb")}Ideas</button></div>
+      <div class="th-ideas" id="thideas"></div>
+      <div class="th-words" id="thwords"></div><p class="help">Click a word to colour it.</p></div>
+    <div class="th-step"><h4><i>4</i>Style</h4><div class="th-styles">${Object.entries(info.styles).map(([k, n]) =>
+      btn("style", k, esc(n), k === "panel" && info.has_cam ? "The webcam framed on the gameplay" : TH_HELP[k] || "")).join("")}</div></div>
+    <div class="th-step"><h4><i>5</i>Colour and extras</h4>
+      <div class="th-cols">${Object.entries(info.colours).map(([k, c]) => `<button type="button" data-act="thopt" data-k="colour" data-v="${k}" aria-pressed="${o.colour === k}" style="background:${c}" aria-label="${k}" title="${k}"></button>`).join("")}</div>
+      <div class="th-emo" style="margin-top:10px">${btn("emoji", "", "<span style='font-size:12px'>None</span>")}${info.emoji.map(e => btn("emoji", e, e)).join("")}</div>
+      <label class="sw" style="margin-top:12px" id="tharrow"><input type="checkbox" data-act="thopt" data-k="arrow" ${o.arrow ? "checked" : ""}><span>Arrow pointing at the person</span></label></div>`;
+  $("#thtext").addEventListener("input", e => {
+    TH.o.text = e.target.value.toUpperCase().replace(/\s+/g, " ").trimStart();
+    const n = TH.o.text.split(" ").filter(Boolean).length; TH.o.marks = TH.o.marks.filter(i => i < n);
+    thWords(); thRender();
+  });
+  $("#thany").addEventListener("input", e => { TH.o.at = Number(e.target.value); thMoments(); thRender(); });
+  thMoments(); thWords(); thSync();
+}
+function thMoments() {
+  const o = TH.o, ms = TH.info.moments, pic = t => `${thBase()}/picture?t=${t}&small=1`;
+  const row = w => ms.map(t => `<button type="button" data-act="thmom" data-w="${w}" data-t="${t}" aria-pressed="${Math.abs(o[w] - t) < 0.05}" title="${fmtT(t - TH.info.start)} into the clip"><img src="${pic(t)}" alt="" loading="lazy"></button>`).join("");
+  put($("#thmoms"), row("at")); put($("#thmoms2"), row("at2"));
+  const any = $("#thany"); if (any && Math.abs(Number(any.value) - o.at) > 0.05) any.value = o.at;
+  const f = $("#thfocus img"); if (f) f.src = `${thBase()}/picture?t=${Math.round(o.at * 100) / 100}&small=1`;
+  thDot();
+}
+function thDot() { const i = $("#thfocus i"), f = TH.o.focus; if (i && f) { i.style.left = f[0] * 100 + "%"; i.style.top = f[1] * 100 + "%"; } }
+function thWords() {
+  const ws = TH.o.text.split(" ").filter(Boolean);
+  put($("#thwords"), ws.map((w, i) => `<button type="button" data-act="thmark" data-i="${i}" aria-pressed="${TH.o.marks.includes(i)}">${esc(w)}</button>`).join(""));
+}
+function thSync() {
+  const o = TH.o;
+  $$("#thside [data-act=thopt]").forEach(b => { if (b.type === "checkbox") b.checked = o.arrow; else b.setAttribute("aria-pressed", String(String(o[b.dataset.k]) === b.dataset.v)); });
+  const after = $("#thafter"); if (after) after.hidden = o.style !== "versus";
+  const ar = $("#tharrow"); if (ar) ar.hidden = o.style === "spotlight" || o.style === "versus";
+  const side = $("#thside"); if (side) side.style.setProperty("--th-c", TH.info.colours[o.colour]);
+  const sz = $("#thsize"); if (sz) sz.textContent = o.shape === "wide" ? "1280 × 720: the size YouTube asks for." : "1080 × 1920: for Shorts, TikTok and Reels.";
+}
+function thSet(k, v) {
+  TH.o[k] = v; thSync(); thRender();
+}
+document.addEventListener("pointerdown", e => {
+  const f = e.target.closest?.("#thfocus"); if (!f || e.button !== 0) return;
+  const r = f.getBoundingClientRect();
+  TH.o.focus = [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))].map(v => Math.round(v * 1000) / 1000);
+  thDot(); thRender();
+});
+const thKey = () => JSON.stringify(TH.o);
+function thRender() {
+  clearTimeout(TH.timer);
+  TH.timer = setTimeout(thMake, 220);
+}
+async function thMake() {
+  const view = $("#thview"); if (!view || !TH.info) return null;
+  const key = thKey(), n = ++TH.n;
+  if (!$("#thview .making")) view.insertAdjacentHTML("beforeend", `<span class="making">Making…</span>`);
+  try {
+    const r = await fetch(thBase(), {method: "POST", headers: {"Content-Type": "application/json"}, body: key});
+    if (!r.ok) { let d = "Couldn't make the thumbnail."; try { d = (await r.json()).detail || d; } catch {} throw new Error(d); }
+    const blob = await r.blob();
+    if (n !== TH.n) return null;
+    const url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+    if (n !== TH.n) return null;
+    TH.blob = blob; TH.key = key;
+    view.innerHTML = `<img src="${url}" alt="The thumbnail">`;
+    return blob;
+  } catch (e) {
+    if (n === TH.n) { $("#thview .making")?.remove(); toast(e.message, "bad"); }
+    return null;
+  }
+}
+async function thIdeas(btn) {
+  btn.disabled = true;
+  const box = $("#thideas"); if (box) box.innerHTML = `<span class="help">Thinking of some…</span>`;
+  try {
+    const r = await send(`${thBase()}/ideas`, {});
+    if (box) box.innerHTML = (r.ideas || []).map(x => `<button type="button" data-act="thuse" data-text="${esc(x.text)}" data-mark="${esc(x.mark)}">${esc(x.text)}</button>`).join("") || `<span class="help">No ideas this time. Try again.</span>`;
+  } catch (e) { if (box) box.innerHTML = ""; toast(e.message, "bad"); }
+  finally { btn.disabled = false; }
+}
+async function thDownload(btn) {
+  btn.disabled = true;
+  try {
+    clearTimeout(TH.timer);
+    const blob = TH.key === thKey() && TH.blob ? TH.blob : await thMake();
+    if (!blob) return;
+    const a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = `${TH.name} thumbnail${TH.o.shape === "tall" ? " (tall)" : ""}.jpg`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } finally { btn.disabled = false; }
+}
+
+/* ---- new: a cover picture with the big text on it */
+function coverPic() {
+  const box = $("#coverpic"); if (!box) return;
+  const text = $('#clipdlg [data-f="hook"]')?.value ?? "";
+  const url = `/api/jobs/${D.jid}/clips/${D.cid}/cover-picture?text=${encodeURIComponent(text)}&t=${Date.now()}`;
+  box.innerHTML = `<img src="${url}" alt="The cover picture"><div class="col"><span class="help">For Shorts and TikTok. Change the big text and make it again if you like.</span>
+    <a class="btn sm" href="${url}&download=1">${ic("down")}Download cover</a>
+    <button type="button" class="btn sm ghost" data-act="coverpic">Make it again</button></div>`;
+}
+
+/* ---- new: the best times to post, from when your posted clips went up and how many views they got */
+function bestTimesCard() {
+  if (S.best === undefined) {
+    S.best = null;
+    api("/api/best-times").then(r => { S.best = r.posts || []; drawOverview(); }).catch(() => { S.best = []; drawOverview(); });
+  }
+  const posts = S.best || [];
+  const hr = h => new Date(2000, 0, 1, h).toLocaleTimeString([], {hour: "numeric"});
+  const span = h => `${hr(h)}–${hr((h + 3) % 24)}`;
+  let rows = [], basis = "";
+  if (posts.length >= 6) {
+    const groups = {};
+    for (const p of posts) {
+      const d = new Date(p.t * 1000), we = d.getDay() === 0 || d.getDay() === 6, h = Math.floor(d.getHours() / 3) * 3;
+      (groups[`${we ? 1 : 0}:${h}`] ||= []).push(Number(p.views) || 0);
+    }
+    const mid = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) / 2)]; };
+    rows = Object.entries(groups).filter(([, v]) => v.length >= 2).map(([k, v]) => {
+      const [we, h] = k.split(":").map(Number);
+      return {label: `${we ? "Weekends" : "Weekdays"}, ${span(h)}`, note: `usually ${fmtK(mid(v))} views · ${v.length} clips`, views: mid(v)};
+    }).sort((a, b) => b.views - a.views).slice(0, 3);
+    basis = `From ${posts.length} of your posted clips and their views, in your own time.`;
+  }
+  if (!rows.length) {
+    rows = [{label: `Weekdays, ${span(18)}`, note: "after school and work"}, {label: `Weekdays, ${span(12)}`, note: "lunch breaks"},
+            {label: `Weekends, ${span(9)}`, note: "slow mornings"}];
+    basis = S.best === null ? "Working it out…" : "A common starting point, in your own time. Once 6 of your posted clips have views, these become your own best times.";
+  }
+  return `<div class="card" data-newk="best"><div class="card-head"><div><h2>Best times to post${newTag("best")}</h2><p class="sub">${esc(basis)}</p></div></div>
+    <div class="best-list">${rows.map(r => `<div class="best-row"><b>${esc(r.label)}</b><span>${esc(r.note)}</span></div>`).join("")}</div></div>`;
+}
+
+/* ---- marking the webcam by hand: drag a box on a frame of the video */
+const FACECAM_LAYOUTS = ["gameplay", "stack"];
+function drawCamBox() {
+  const b = $("#cambox"); if (!b) return;
+  if (!D.box) { b.hidden = true; return; }
+  const [x, y, w, h] = D.box; b.hidden = false;
+  Object.assign(b.style, {left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%"});
+}
+document.addEventListener("pointerdown", e => {
+  const f = e.target.closest?.("#camframe"); if (!f) return;
+  e.preventDefault();
+  const r = f.getBoundingClientRect(), clamp = v => Math.min(1, Math.max(0, v));
+  const at = ev => [clamp((ev.clientX - r.left) / r.width), clamp((ev.clientY - r.top) / r.height)];
+  const [x0, y0] = at(e), before = D.box;
+  f.setPointerCapture(e.pointerId);
+  const move = ev => { const [x1, y1] = at(ev); D.box = [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]; drawCamBox(); };
+  const up = () => {
+    f.removeEventListener("pointermove", move); f.removeEventListener("pointerup", up); f.removeEventListener("pointercancel", up);
+    if (!D.box || D.box === before || D.box[2] < 0.04 || D.box[3] < 0.04) { D.box = before; drawCamBox(); return; }   // a click, not a box
+    D.boxSet = true;
+  };
+  f.addEventListener("pointermove", move); f.addEventListener("pointerup", up); f.addEventListener("pointercancel", up);
+});
+document.addEventListener("change", e => {
+  if (e.target.matches?.('#clipdlg [data-f="layout"]')) {
+    const p = $("#campick"); if (p) p.hidden = !FACECAM_LAYOUTS.includes(e.target.value);
+    const fb = $("#followbox"); if (fb) fb.hidden = !FOLLOW_LAYOUTS.includes(e.target.value);
+    const q = $("#splitpick"); if (q) { q.hidden = e.target.value !== "split"; drawFrame(); }
+  }
+  if (e.target.id === "gsel") { D.bg = e.target.value; D.bgAt = null; D.bgAtSet = false; drawGames(); }
+  if (e.target.matches?.('#clipdlg [data-f="cold_open"], #clipdlg [data-f="cut_silence"], #clipdlg [data-f="ramp"]')) drawTrim();
+});
+/* ---- IRL on top, gameplay below: the gameplay videos to play under clips, and framing the clip on top.
+   The frame is the part of the picture shown in the top band, as parts of the picture [x, y, width, height]; it
+   always has the band's shape. Smaller than the picture is zoomed in; bigger is zoomed out (the edges are then
+   filled with a blurred copy, as in the clip). */
+const SPLIT_TOP = 960, ZOOM_MIN = 0.1;
+function fitFrame(f, k) {                         // the same rules as the renderer's split_frame
+  const widest = Math.max(1, 1 / k), filled = Math.min(1, 1 / k);
+  let [x, y, w] = f || [];
+  if (!(w > 0)) { w = filled; x = (1 - w) / 2; y = (1 - w * k) / 2; }
+  w = Math.max(ZOOM_MIN, Math.min(widest, w));
+  const h = w * k, keep = (v, n) => n <= 1 ? Math.max(0, Math.min(1 - n, v)) : Math.max(1 - n, Math.min(0, v));
+  return [keep(x, w), keep(y, h), w, h];
+}
+const zoomEnds = () => [Math.max(1, 1 / D.fk), ZOOM_MIN];       // all the way out, all the way in
+function drawFrame() {
+  const img = $("#fvimg"); if (!img || !D.frame) return;
+  const [x, y, w, h] = D.frame;
+  Object.assign(img.style, {width: 100 / w + "%", left: -x / w * 100 + "%", top: -y / h * 100 + "%"});
+  const z = $("#fzoom"), [a, b] = zoomEnds();
+  if (z) z.value = Math.round(Math.log(w / a) / Math.log(b / a) * 100);
+}
+function setZoom(w) {
+  const [x, y, ow, oh] = D.frame, cx = x + ow / 2, cy = y + oh / 2;
+  D.frame = fitFrame([cx - w / 2, cy - w * D.fk / 2, w], D.fk); D.frameSet = true; drawFrame();
+}
+document.addEventListener("input", e => {
+  if (e.target.id !== "fzoom") return;
+  const [a, b] = zoomEnds(); setZoom(a * Math.pow(b / a, e.target.value / 100));
+});
+document.addEventListener("wheel", e => {
+  if (!e.target.closest?.("#fview") || !D.frame) return;
+  e.preventDefault(); setZoom(D.frame[2] * (e.deltaY > 0 ? 1.08 : 1 / 1.08));
+}, {passive: false});
+document.addEventListener("pointerdown", e => {
+  const v = e.target.closest?.("#fview"); if (!v || !D.frame) return;
+  e.preventDefault();
+  const r = v.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, [fx, fy, fw, fh] = D.frame;
+  v.setPointerCapture(e.pointerId);
+  const move = ev => {          // the picture follows the pointer
+    D.frame = fitFrame([fx - (ev.clientX - x0) / r.width * fw, fy - (ev.clientY - y0) / r.height * fh, fw], D.fk);
+    D.frameSet = true; drawFrame();
+  };
+  const up = () => { v.removeEventListener("pointermove", move); v.removeEventListener("pointerup", up); v.removeEventListener("pointercancel", up); };
+  v.addEventListener("pointermove", move); v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+});
+async function loadGames() {
+  try { S.game = (await api("/api/gameplay")).videos; } catch { S.game = S.game || []; }
+  drawGames();
+}
+function drawGames() {
+  const n = $("#o_gamebox");
+  if (n) {
+    n.hidden = $("#o_layout")?.value !== "split";
+    const k = S.game?.length || 0;
+    if (!n.hidden) n.innerHTML = `<p class="help">${k ? `Each clip plays one of your ${k} gameplay video${k > 1 ? "s" : ""} below it, with its sound off. Change it, or frame the clip, in each clip's editor.`
+      : "Add a gameplay video first (Subway Surfers, parkour, satisfying runs...). Without one, clips are made with the whole picture."}</p>
+      <button type="button" class="btn sm" data-act="addgame">${ic("plus")}Add gameplay video</button>`;
+  }
+  const g = $("#gamepick"); if (!g) return;
+  const list = S.game || [];
+  if (!list.length) {
+    g.innerHTML = `<p class="help">${S.game ? "You haven't added any gameplay videos yet." : "Loading your gameplay videos…"}</p>
+      <button type="button" class="btn sm" data-act="addgame">${ic("plus")}Add gameplay video</button>`;
+    return;
+  }
+  const cur = list.some(v => v.name === D.bg) ? D.bg : "";
+  g.innerHTML = `<div class="game-row"><label class="f">Gameplay video<select data-f="bg" id="gsel">${opts({"": "Any of mine (picked for this clip)", ...Object.fromEntries(list.map(v => [v.name, v.name]))}, cur)}</select></label>
+    <button type="button" class="btn sm" data-act="addgame">${ic("plus")}Add</button>
+    ${cur ? `<button type="button" class="btn sm icon ghost" data-act="rmgame" title="Remove this gameplay video" aria-label="Remove this gameplay video">${ic("trash")}</button>` : ""}</div>
+    <div class="gspeed" data-newk="gspeed"><div class="gspeed-head"><span>Gameplay speed${newTag("gspeed")}</span><b>${gameSpeedText()}</b></div>
+      <div class="gspeed-row" role="group" aria-label="Gameplay speed">${GAME_SPEEDS.map(v => `<button type="button" data-act="gspeed" data-v="${v}" aria-pressed="${v === gameSpeed()}">${v}×</button>`).join("")}</div></div>
+    <div class="gwin" id="gwin"></div>`;
+  drawGameWin();
+}
+/* ---- new: how fast the gameplay video below plays (its sound is off, so only the picture changes) */
+const GAME_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const gameSpeed = () => D.bgSpeed || 1;
+const gameSpeedText = () => gameSpeed() === 1 ? "Normal" : gameSpeed() < 1 ? `${gameSpeed()}× (slower)` : `${gameSpeed()}× (faster)`;
+function setGameSpeed(v) {
+  v = Number(v); if (!GAME_SPEEDS.includes(v) || v === gameSpeed()) return;
+  D.bgSpeed = v; D.bgSpeedSet = true;
+  drawGames();
+}
+/* ---- which part of the gameplay video plays: a window exactly as long as the clip, dragged along pictures of it */
+const thisClip = () => jobOf(D.jid)?.clips.find(x => x.id === D.cid);
+function gameShown() {             // the video picked, or the one PeakCut picked for this clip last time
+  const list = S.game || [], c = thisClip();
+  const name = D.bg || c?.bg_used || "";
+  return list.some(v => v.name === name) ? name : "";
+}
+function clipLen() {
+  // How long the clip plays. Known exactly once it has been made, as long as nothing that changes its length has
+  // been changed since; otherwise worked out from the trim, the parts cut out and the cold open.
+  const c = thisClip(); if (!c) return {len: 0, exact: false};
+  const val = k => $(`#clipdlg [data-f="${k}"]`), on = k => !!val(k)?.checked;
+  const a = Number(val("start")?.value ?? c.start), b = Number(val("end")?.value ?? c.end);
+  const gone = (D.skip || []).map(([x, y]) => [Math.max(a, x), Math.min(b, y)]).filter(([x, y]) => y > x).reduce((n, [x, y]) => n + y - x, 0);
+  const same = c.length && a === c.start && b === c.end && JSON.stringify(D.skip || []) === JSON.stringify(c.skip || [])
+    && !D.coldSet && !D.coldReset && ["cold_open", "cut_silence", "ramp"].every(k => on(k) === !!c[k]);
+  if (same) return {len: c.length, exact: true};
+  const cold = on("cold_open") ? (D.cold ? D.cold[1] - D.cold[0] : null) : 0;
+  return {len: b - a - gone + (cold || 0), exact: cold !== null && !on("cut_silence") && !on("ramp")};
+}
+async function loadGameStrip(name) {
+  S.gstrip ||= {};
+  if (S.gstrip[name]) return;
+  S.gstrip[name] = {loading: true};
+  try {
+    const r = await fetch(`/api/gameplay/${encodeURIComponent(name)}/strip`);
+    if (!r.ok) throw new Error();
+    const len = Number(r.headers.get("X-Length")), blob = await r.blob();
+    const url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+    S.gstrip[name] = {url, len};
+  } catch { S.gstrip[name] = {failed: true}; }
+  drawGameWin();
+}
+function drawGameWin() {
+  const box = $("#gwin"); if (!box) return;
+  const name = gameShown(), c = thisClip(); if (!name || !c) { box.innerHTML = ""; return; }
+  const st = S.gstrip?.[name];
+  if (!st) { loadGameStrip(name); }
+  if (!st || st.loading) { box.innerHTML = `<p class="help">Loading pictures of the gameplay video…</p>`; return; }
+  if (st.failed) { box.innerHTML = `<p class="help">Couldn't take pictures from this gameplay video.</p>`; return; }
+  const L = clipLen(), sp = gameSpeed(), need = L.len * sp, room = Math.max(0, st.len - need);
+  const used = name === c.bg_used ? c.bg_at_used : null;
+  const at = Math.min(room, Math.max(0, D.bgAt ?? used ?? 0));
+  const w = Math.min(1, need / st.len), l = room > 0 ? at / st.len : 0;
+  const whose = D.bgAtSet || (D.bgAt != null && c.bg_at != null) ? "Chosen by you." : name === c.bg_used ? "Picked by PeakCut." : "";
+  box.innerHTML = `<div class="gwin-head"><span>Which part plays</span><b>${fmt(at)}–${fmt(Math.min(st.len, at + need))}</b></div>
+    <div class="trim-strip${room > 0 ? "" : " full"}" id="gstrip" data-len="${st.len}" data-room="${room}"><img src="${st.url}" alt="Pictures across the gameplay video: drag the window to choose the part that plays" draggable="false">
+      <i class="trim-sel" style="left:${l * 100}%;width:${w * 100}%"></i></div>
+    <p class="help">${room > 0
+      ? `${sp === 1 ? `The window is exactly as long as the clip (${L.exact ? "" : "about "}${L.len.toFixed(1)} s).`
+        : `The window is the ${need.toFixed(1)} s of gameplay that plays at ${sp}× under the ${L.exact ? "" : "about "}${L.len.toFixed(1)} s clip.`} Drag it to choose the part. ${whose}${!D.bg && c.bg_used ? ` PeakCut picked ${esc(name)} for this clip; moving the window keeps this video.` : ""}`
+      : `This gameplay video (${st.len.toFixed(1)} s) is shorter than ${sp === 1 ? "the clip" : `the ${need.toFixed(1)} s needed at ${sp}×`}, so it plays from the start and starts again.`}</p>`;
+}
+document.addEventListener("pointerdown", e => {
+  const strip = e.target.closest?.("#gstrip"); if (!strip) return;
+  const len = Number(strip.dataset.len), room = Number(strip.dataset.room); if (!(room > 0)) return;
+  e.preventDefault();
+  const rect = strip.getBoundingClientRect(), win = strip.querySelector(".trim-sel"), name = gameShown();
+  const c = thisClip(), start = Math.min(room, Math.max(0, D.bgAt ?? (name === c?.bg_used ? c.bg_at_used : 0) ?? 0));
+  const x0 = e.clientX, inWin = e.target === win, half = (len - room) / 2;
+  const head = strip.parentElement.querySelector(".gwin-head b");
+  const place = at => {            // moved where it is, not drawn again, so the drag carries on smoothly
+    D.bgAt = Math.round(Math.min(room, Math.max(0, at)) * 10) / 10; D.bgAtSet = true;
+    if (!D.bg) { D.bg = name; const sel = $("#gsel"); if (sel) sel.value = name; }       // the window belongs to this video
+    win.style.left = D.bgAt / len * 100 + "%";
+    if (head) head.textContent = `${fmt(D.bgAt)}–${fmt(D.bgAt + len - room)}`;
+  };
+  const from = ev => (ev.clientX - rect.left) / rect.width * len;
+  if (!inWin) place(from(e) - half);                      // a click beside the window moves it there
+  const at0 = D.bgAt ?? start;
+  strip.setPointerCapture(e.pointerId);
+  const move = ev => place(at0 + (ev.clientX - x0) / rect.width * len);
+  const up = () => { strip.removeEventListener("pointermove", move); strip.removeEventListener("pointerup", up); strip.removeEventListener("pointercancel", up); drawGames(); };
+  strip.addEventListener("pointermove", move); strip.addEventListener("pointerup", up); strip.addEventListener("pointercancel", up);
+});
+function pickGame() {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".mp4,.mov,.mkv,.webm,.m4v";
+  inp.onchange = () => { if (inp.files[0]) addGame(inp.files[0]); };
+  inp.click();
+}
+async function addGame(file) {
+  const btns = $$('[data-act="addgame"]');
+  btns.forEach(b => { b.disabled = true; b.dataset.label = b.innerHTML; });
+  try {
+    const r = await sendPieces(file, {name: file.name, size: file.size, for: "gameplay"}, pct => btns.forEach(b => b.textContent = `Adding… ${pct}%`));
+    S.game = r.videos;
+    if ($("#gamepick")) D.bg = r.name;
+    toast(`${r.name} added. ${$("#gamepick") ? "Press Save and re-make to use it." : ""}`, "ok");
+  } catch (e) { toast(e.message, "bad"); }
+  finally { btns.forEach(b => { b.disabled = false; b.innerHTML = b.dataset.label; }); drawGames(); }
+}
+async function rmGame() {
+  const name = $("#gsel")?.value; if (!name) return;
+  if (!await ask("Remove this gameplay video?", `${name} is removed for good. Clips already made with it stay as they are.`, "Remove", true)) return;
+  try { S.game = (await api(`/api/gameplay/${encodeURIComponent(name)}`, {method: "DELETE"})).videos; D.bg = ""; drawGames(); toast("Removed.", "ok"); }
+  catch (e) { toast(e.message, "bad"); }
+}
+/* ---- fixing the caption words by hand: one line of words at a time. A line that keeps its number of words
+   keeps each word's timing; a line with words added or taken out spreads them over the time the line takes. */
+function capLines(words) {
+  const out = []; let cur = [];
+  for (const w of words) {
+    const prev = cur[cur.length - 1];
+    if (prev && (w.s - prev.e > 0.6 || cur.length >= 8 || /[.?!]$/.test(prev.w))) { out.push(cur); cur = []; }
+    cur.push(w);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+async function openCapEdit() {
+  const box = $("#capedit"); if (!box) return;
+  try {
+    const r = await api(`/api/jobs/${D.jid}/clips/${D.cid}/words`);
+    D.cap = {lines: capLines(r.words), edited: r.edited, reset: false};
+    drawCapEdit();
+  } catch (e) { toast(e.message, "bad"); }
+}
+function drawCapEdit() {
+  const box = $("#capedit"); if (!box || !D.cap) return;
+  const c = jobOf(D.jid)?.clips.find(x => x.id === D.cid);
+  if (D.cap.reset) {
+    box.innerHTML = `<p class="help">Your corrections will be dropped, and the captions go back to what was heard, when you press Save and re-make.</p>`;
+    return;
+  }
+  box.innerHTML = !D.cap.lines.length ? `<p class="help">Nothing was heard in this clip, so there are no caption words to fix.</p>`
+    : `<p class="help">Type over any word that is wrong, or let the AI fix the spelling. The timing of every word stays as it is. Then press Save and re-make.</p>
+      <div class="cap-tools">
+        <button type="button" class="btn sm" data-act="capspell">${ic("bulb")}Fix spelling</button>
+        <div class="cap-replace"><input id="capFind" placeholder="Word to change" aria-label="Word to change" autocomplete="off">
+          ${ic("arrowr")}<input id="capRep" placeholder="Change it to" aria-label="Change it to" autocomplete="off">
+          <button type="button" class="btn sm" data-act="capreplace">Replace all</button></div></div>
+      <div class="cap-lines">${D.cap.lines.map((l, i) => `<label class="cap-line"><span>${fmt(l[0].s - (c?.start || 0))}</span>
+        <input data-capline="${i}" value="${esc(l.map(w => w.w).join(" "))}" spellcheck="true" aria-label="Caption words at ${fmt(l[0].s - (c?.start || 0))}"></label>`).join("")}</div>
+      ${D.cap.edited ? `<button type="button" class="btn sm ghost" data-act="capreset">Undo my corrections</button>` : ""}`;
+}
+/* A line typed over, turned back into timed words. Every word that is still there keeps its own timing; a word
+   that was changed takes the time of the word it replaced; a word added shares the time of the one before it. */
+const wordKey = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+function lineWords(orig, text) {
+  const toks = text.trim().split(/\s+/).filter(Boolean);
+  if (!toks.length) return [];
+  const n = orig.length, m = toks.length;
+  if (m === n) return toks.map((w, i) => ({w, s: orig[i].s, e: orig[i].e}));
+  // which words are the same as before: the longest run in common, in order
+  const L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = wordKey(orig[i].w) === wordKey(toks[j]) && wordKey(toks[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const from = new Array(m).fill(-1);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (wordKey(orig[i].w) === wordKey(toks[j]) && wordKey(toks[j])) { from[j] = i; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  const out = toks.map((w, j) => from[j] >= 0 ? {w, s: orig[from[j]].s, e: orig[from[j]].e} : null);
+  for (let j = 0; j < m;) {
+    if (out[j]) { j++; continue; }
+    let k = j; while (k < m && !out[k]) k++;                          // new words j..k-1
+    const pi = j > 0 ? from[j - 1] : -1, ni = k < m ? from[k] : n;
+    let a, b;
+    if (ni - pi > 1) { a = orig[pi + 1].s; b = orig[ni - 1].e; }      // they replace words: that time is theirs
+    else { a = pi >= 0 ? orig[pi].e : orig[0].s; b = ni < n ? orig[ni].s : orig[n - 1].e; }
+    if (b - a < 0.08 * (k - j)) {                                    // no room: share the word before (or after)
+      if (j > 0) { const p = out[j - 1]; a = (p.s + p.e) / 2; b = p.e; p.e = +a.toFixed(2); }
+      else { const q = out[k]; a = q.s; b = (q.s + q.e) / 2; q.s = +b.toFixed(2); }
+    }
+    const total = toks.slice(j, k).reduce((t, w) => t + w.length + 1, 0);
+    let at = a;
+    for (let x = j; x < k; x++) { const d = (b - a) * (toks[x].length + 1) / total; out[x] = {w: toks[x], s: +at.toFixed(2), e: +(at + d).toFixed(2)}; at += d; }
+    j = k;
+  }
+  return out;
+}
+const capInputs = () => $$("#capedit [data-capline]");
+async function capSpell(btn) {
+  const lines = capInputs().map(i => i.value.trim().split(/\s+/).filter(Boolean));
+  const words = lines.flat(); if (!words.length) return;
+  btn.disabled = true; const label = btn.innerHTML; btn.innerHTML = `${ic("bulb")}Checking…`;
+  try {
+    const r = await send(`/api/jobs/${D.jid}/clips/${D.cid}/spelling`, {words});
+    let at = 0;
+    capInputs().forEach((inp, i) => {
+      const fixed = r.words.slice(at, at + lines[i].length); at += lines[i].length;
+      const text = fixed.join(" ");
+      if (text !== lines[i].join(" ")) { inp.value = text; inp.classList.add("fixed"); }
+    });
+    toast(r.changed ? `${r.changed} word${r.changed > 1 ? "s" : ""} corrected. Check them, then Save and re-make.` : "No spelling mistakes found.", "ok");
+  } finally { btn.disabled = false; btn.innerHTML = label; }
+}
+function capReplace() {
+  const find = $("#capFind")?.value.trim(), to = $("#capRep")?.value.trim() ?? "";
+  if (!find) return toast("Type the word to change first.", "bad");
+  const rx = new RegExp(`(^|[^\\p{L}\\p{N}'])${find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "giu");
+  let n = 0;
+  capInputs().forEach(inp => {
+    const v = inp.value.replace(rx, (_m, pre) => { n++; return pre + to; });
+    if (v !== inp.value) { inp.value = v; inp.classList.add("fixed"); }
+  });
+  toast(n ? `Changed ${n} time${n > 1 ? "s" : ""}. Then Save and re-make.` : `"${find}" isn't in these captions.`, n ? "ok" : "bad");
+}
+const capText = i => $(`#capedit [data-capline="${i}"]`)?.value ?? D.cap.lines[i].map(w => w.w).join(" ");
+const capChanged = () => D.cap.lines.some((l, i) => capText(i).trim().split(/\s+/).filter(Boolean).join(" ") !== l.map(w => w.w).join(" "));
+const capWords = () => D.cap.lines.flatMap((l, i) => lineWords(l, capText(i)));
+
+/* ---- what the editor would change: sent to re-make the clip, or to preview it first */
+function clipChanges() {
+  const body = {}; $$("#clipdlg [data-f]").forEach(i => {
+    body[i.dataset.f] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value;
+  });
+  if (D.boxSet && D.box && FACECAM_LAYOUTS.includes(body.layout)) body.facecam_box = D.box;
+  if (D.frameSet && D.frame && body.layout === "split") body.frame_box = D.frame;
+  if (D.bgAtSet && D.bgAt != null && body.layout === "split" && body.bg) body.bg_at = D.bgAt;
+  if (D.bgSpeedSet && body.layout === "split") body.bg_speed = gameSpeed();
+  if (D.blurSet) body.blurs = D.blurs;
+  if (D.soundSet && D.sounds) body.sound_marks = D.sounds;
+  if (D.posReset && !D.posSet) { body.hook_pos = null; body.cap_pos = null; }
+  if (D.posSet) { if (D.hookPos != null) body.hook_pos = D.hookPos; if (D.capPos != null) body.cap_pos = D.capPos; }
+  if (body.cold_open && D.coldSet && D.cold) body.cold_box = D.cold;
+  else if (body.cold_open && D.coldReset) body.cold_box = [];
+  if (D.cap?.reset) body.caption_reset = true;
+  else if (D.cap && capChanged()) body.caption_words = capWords();
+  if (D.skip) body.skip = D.skip.filter(([x, y]) => y > x).map(([x, y]) => [Math.max(x, body.start), Math.min(y, body.end)]).filter(([x, y]) => y - x >= 0.2);
+  return body;
+}
+/* ---- trimming on a strip of pictures: drag either orange edge, or the middle to move the whole clip */
+async function loadStrip(j, c) {
+  const t = $("#trim"); if (!t) return;
+  try {
+    const r = await fetch(`/api/jobs/${j.id}/clips/${c.id}/strip`);
+    if (!r.ok) return;
+    const lo = Number(r.headers.get("X-Strip-From")), hi = Number(r.headers.get("X-Strip-To"));
+    if (!(hi > lo) || D.cid !== c.id) return;
+    const blob = await r.blob();
+    const url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+    const img = $("#tstrip img"); if (!img || D.cid !== c.id) return;
+    img.src = url;                                  // a data: address: the page only shows its own and data: pictures
+    D.strip = {lo, hi, min: c.src_offset ?? 0, max: c.src_end ?? j.duration ?? hi};
+    t.hidden = false;
+    drawTrim();
+    loadWave(j, c);
+  } catch {}
+}
+const trimIn = k => $(`#clipdlg [data-f="${k}"]`);
+function drawTrim() {
+  const s = D.strip, sel = $("#tsel"); if (!s || !sel) return;
+  const a = Number(trimIn("start").value), b = Number(trimIn("end").value), span = s.hi - s.lo;
+  const l = Math.max(0, Math.min(1, (a - s.lo) / span)), r = Math.max(0, Math.min(1, (b - s.lo) / span));
+  Object.assign(sel.style, {left: l * 100 + "%", width: Math.max(0, r - l) * 100 + "%"});
+  const cuts = (D.skip || []).map(([x, y]) => [Math.max(a, x), Math.min(b, y)]).filter(([x, y]) => y > x);
+  const gone = cuts.reduce((n, [x, y]) => n + y - x, 0), len = b - a - gone;
+  const pos = t => Math.max(0, Math.min(1, (t - s.lo) / span)) * 100;
+  put($("#tcuts"), (D.skip || []).map(([x, y], i) => `<i class="trim-cut" data-cut="${i}" style="left:${pos(x)}%;width:${pos(y) - pos(x)}%">
+    <b class="trim-h" data-h="cs" data-cut="${i}"></b><b class="trim-h" data-h="ce" data-cut="${i}"></b></i>`).join(""));
+  put($("#cutlist"), (D.skip || []).map(([x, y], i) => `<span class="cut-pill">${fmt(x)}–${fmt(y)} <small>${(y - x).toFixed(1)} s</small>
+    <button type="button" data-act="delcut" data-i="${i}" aria-label="Keep this part">${ic("x")}</button></span>`).join(""));
+  $("#tinfo").innerHTML = `<span>${fmt(a)}</span><b class="${len < 3 || len > 180 ? "bad" : ""}">${len.toFixed(1)} s long${gone ? ` <small>(${gone.toFixed(1)} s cut out)</small>` : ""}</b><span>${fmt(b)}</span>`;
+  drawCold(pos);
+  drawGameWin();
+}
+/* ---- the cold open: the part the clip opens on, shown in blue on the strip. PeakCut picks it when the clip is
+   made (the AI's best line, or else the loudest moment); after that it can be moved and resized here. */
+const coldOn = () => !!$('#clipdlg [data-f="cold_open"]')?.checked;
+function drawCold(pos) {
+  const row = $("#coldrow"), box = $("#tcold"); if (!row || !box) return;
+  const c = jobOf(D.jid)?.clips.find(x => x.id === D.cid), on = coldOn();
+  row.hidden = !on;
+  put(box, on && D.cold ? `<i class="trim-cold" style="left:${pos(D.cold[0])}%;width:${pos(D.cold[1]) - pos(D.cold[0])}%" title="Cold open: drag it, or its edges">
+    <b class="trim-h" data-h="ks"></b><b class="trim-h" data-h="ke"></b></i>` : "");
+  if (!on) return;
+  const mine = D.coldSet || (c?.cold_hand && !D.coldReset);
+  row.innerHTML = D.cold
+    ? `<span class="cold-pill">Cold open ${fmt(D.cold[0])}–${fmt(D.cold[1])} <small>${(D.cold[1] - D.cold[0]).toFixed(1)} s</small></span>
+       <span class="help">${mine ? "Chosen by you." : "Picked by PeakCut."} Drag the blue part, or its edges, to change it.</span>
+       ${mine ? `<button type="button" class="btn sm ghost" data-act="coldauto">Let PeakCut pick</button>` : ""}`
+    : `<span class="help">${D.coldReset ? "PeakCut picks the cold open again when you re-make the clip." : "PeakCut picks the cold open when the clip is made. Then you can move it here."}</span>
+       <button type="button" class="btn sm" data-act="coldpick">Choose it myself</button>`;
+}
+function addCut() {
+  if (!D.strip) return;
+  const a = Number(trimIn("start").value), b = Number(trimIn("end").value), len = Math.min(2, (b - a) / 4), mid = (a + b) / 2;
+  (D.skip ||= []).push([Math.round((mid - len / 2) * 10) / 10, Math.round((mid + len / 2) * 10) / 10]);
+  drawTrim();
+}
+document.addEventListener("pointerdown", e => {
+  const strip = e.target.closest?.("#tstrip"); if (!strip || !D.strip) return;
+  e.preventDefault();
+  const s = D.strip, rect = strip.getBoundingClientRect(), span = s.hi - s.lo;
+  const at = ev => s.lo + Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)) * span;
+  const a0 = Number(trimIn("start").value), b0 = Number(trimIn("end").value), t0 = at(e);
+  const snap = v => Math.round(v * 10) / 10;
+  strip.setPointerCapture(e.pointerId);
+  const cold = e.target.closest(".trim-cold");
+  if (cold) {                                      // the cold open: drag an edge, or the middle to move it
+    const [x0, y0] = D.cold, ch = e.target.dataset.h || "kmove", lo = a0, hi = b0;
+    const moveCold = ev => {
+      const t = at(ev); let x = x0, y = y0;
+      if (ch === "ks") x = Math.max(lo, y0 - 10, Math.min(t, y0 - 0.5));
+      else if (ch === "ke") y = Math.min(hi, x0 + 10, Math.max(t, x0 + 0.5));
+      else { const d = Math.max(lo - x0, Math.min(hi - y0, t - t0)); x = x0 + d; y = y0 + d; }
+      D.cold = [snap(x), snap(y)]; D.coldSet = true; D.coldReset = false; drawTrim();
+    };
+    const upCold = () => { strip.removeEventListener("pointermove", moveCold); strip.removeEventListener("pointerup", upCold); strip.removeEventListener("pointercancel", upCold); };
+    strip.addEventListener("pointermove", moveCold); strip.addEventListener("pointerup", upCold); strip.addEventListener("pointercancel", upCold);
+    return;
+  }
+  const cut = e.target.closest(".trim-cut");
+  if (cut) {                                       // a part to cut out: drag an edge, or the middle to move it
+    const i = Number(cut.dataset.cut), [x0, y0] = D.skip[i], ch = e.target.dataset.h || "cmove";
+    const moveCut = ev => {
+      const t = at(ev); let x = x0, y = y0;
+      if (ch === "cs") x = Math.min(t, y0 - 0.2);
+      else if (ch === "ce") y = Math.max(t, x0 + 0.2);
+      else { const d = Math.max(s.lo - x0, Math.min(s.hi - y0, t - t0)); x = x0 + d; y = y0 + d; }
+      D.skip[i] = [snap(Math.max(s.lo, x)), snap(Math.min(s.hi, y))]; drawTrim();
+    };
+    const upCut = () => { strip.removeEventListener("pointermove", moveCut); strip.removeEventListener("pointerup", upCut); strip.removeEventListener("pointercancel", upCut); };
+    strip.addEventListener("pointermove", moveCut); strip.addEventListener("pointerup", upCut); strip.addEventListener("pointercancel", upCut);
+    return;
+  }
+  const h = e.target.dataset?.h || (t0 > a0 && t0 < b0 ? "move" : Math.abs(t0 - a0) < Math.abs(t0 - b0) ? "start" : "end");
+  const move = ev => {
+    const t = at(ev); let a = a0, b = b0;
+    if (h === "start") a = Math.min(t, b0 - 3);
+    else if (h === "end") b = Math.max(t, a0 + 3);
+    else { const d = Math.max(s.min - a0, Math.min(s.max - b0, t - t0)); a = a0 + d; b = b0 + d; }
+    a = Math.max(s.min, a); b = Math.min(s.max, b);
+    trimIn("start").value = snap(a); trimIn("end").value = snap(b); drawTrim();
+  };
+  const up = () => { strip.removeEventListener("pointermove", move); strip.removeEventListener("pointerup", up); strip.removeEventListener("pointercancel", up); };
+  strip.addEventListener("pointermove", move); strip.addEventListener("pointerup", up); strip.addEventListener("pointercancel", up);
+  if (h !== "move" && !e.target.dataset?.h) move(e);      // a click beside the clip moves the nearest edge there
+});
+document.addEventListener("input", e => { if (e.target.matches?.('#clipdlg [data-f="start"], #clipdlg [data-f="end"]')) drawTrim(); });
+document.addEventListener("change", e => { if (e.target.id === "o_hq") e.target.dataset.touched = "1"; });
+$("#clipdlg").addEventListener("close", () => { $("#clipdlg").innerHTML = ""; D.jid = null; D.strip = null; D.cap = null; D.skip = null; });
 $("#clipdlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 /* ============================================================ render + polling */
@@ -2300,6 +3813,59 @@ document.addEventListener("click", async e => {
     if (a === "addmore") { const u = $("#url"); return u && !u.value ? (u.focus(), toast("Paste another link, or drop a file anywhere on the box.")) : $("#file").click(); }
     if (a === "closedlg") return $("#clipdlg").close();
     if (a === "openclip") return openClip(d.j, d.c);
+    if (a === "addgame") return pickGame();
+    if (a === "looktoggle") { if (D.look) { D.look = false; D.sig = ""; drawClipDlg(false); return; } return openLook(); }
+    if (a === "lookreset") { D.hookPos = null; D.capPos = null; D.posSet = false; D.posReset = true; return drawLook(); }
+    if (a === "hookideas") return hookIdeas(b);
+    if (a === "usehook") { const i = $('#clipdlg [data-f="hook"]'); if (i) { i.value = d.h; i.dispatchEvent(new Event("input", {bubbles: true})); } return; }
+    if (a === "coverpic") return coverPic();
+    if (a === "sxopen") return openSounds();
+    if (a === "gspeed") return setGameSpeed(d.v);
+    if (a === "sxclose") return closeSounds();
+    if (a === "sxsave") return saveSounds(b);
+    if (a === "sxplay") return sxToggle();
+    if (a === "sxtab") { SX.tab = d.g; return sxLib(); }
+    if (a === "sxhear") return sxHear(d.k);
+    if (a === "sxadd") return sxAdd(d.k, $("#sxvid")?.currentTime || 0);
+    if (a === "sxdelmark") return sxDelete();
+    if (a === "sxupload") return $("#sxfile")?.click();
+    if (a === "sxdelown") return sxDeleteOwn(d.k);
+    if (a === "thopen") return openThumb();
+    if (a === "thclose") return $("#thdlg").close();
+    if (a === "thopt") return thSet(d.k, d.k === "arrow" ? !TH.o.arrow : d.v);
+    if (a === "thmom") { TH.o[d.w] = Number(d.t); return thMoments(), thRender(); }
+    if (a === "thmark") { const i = Number(d.i), m = TH.o.marks; TH.o.marks = m.includes(i) ? m.filter(x => x !== i) : [...m, i]; return thWords(), thRender(); }
+    if (a === "thideas") return thIdeas(b);
+    if (a === "thuse") { TH.o.text = d.text; const ws = d.text.split(" "); TH.o.marks = d.mark ? [ws.indexOf(d.mark)].filter(i => i >= 0) : []; const i = $("#thtext"); if (i) i.value = d.text; return thWords(), thRender(); }
+    if (a === "thdown") return thDownload(b);
+    if (a === "blurdel") { D.blurs.splice(Number(d.i), 1); D.blurSet = true; return drawBlurs(); }
+    if (a === "blurfollow") { const x = D.blurs[Number(d.i)]; x.follow = !x.follow; D.blurSet = true; return drawBlurs(); }
+    if (a === "verplay") {
+      D.look = false; drawStageTools();
+      const main = $("#stageMain");
+      if (main) main.innerHTML = `<video src="/media/${esc(D.jid)}/${esc(d.file)}" controls autoplay playsinline></video><span class="prev-tag">Earlier version</span>`;
+      return;
+    }
+    if (a === "verback") {
+      if (!await ask("Go back to this version?", "It becomes the clip again, with the settings it was made with. The clip as it is now is kept under Earlier versions.", "Go back")) return;
+      const jid = D.jid, cid = D.cid;
+      await send(`/api/jobs/${jid}/clips/${cid}/versions/${d.v}/restore`, {});
+      await tick();
+      if (D.jid === jid && D.cid === cid) { D.sig = ""; drawClipDlg(true); }
+      return toast("Gone back to that version.", "ok");
+    }
+    if (a === "coldpick") {
+      const s0 = Number(trimIn("start").value), e0 = Number(trimIn("end").value), mid = (s0 + e0) / 2, half = Math.min(1.5, (e0 - s0) / 4);
+      D.cold = [Math.round((mid - half) * 10) / 10, Math.round((mid + half) * 10) / 10]; D.coldSet = true; D.coldReset = false;
+      return drawTrim();
+    }
+    if (a === "coldauto") { D.cold = null; D.coldSet = false; D.coldReset = true; return drawTrim(); }
+    if (a === "rmgame") return rmGame();
+    if (a === "framefill" || a === "framewhole") {
+      D.frame = fitFrame(a === "framefill" ? null : [0, 0, zoomEnds()[0]], D.fk);
+      D.frame = fitFrame([(1 - D.frame[2]) / 2, (1 - D.frame[3]) / 2, D.frame[2]], D.fk);
+      D.frameSet = true; return drawFrame();
+    }
     if (a === "newcreator") {
       const dlg = $("#formdlg");
       dlg.innerHTML = `<form method="dialog" class="dlg"><h2>New creator</h2><p class="help">Each creator gets their own workspace, folder, settings and accounts.</p>
@@ -2458,11 +4024,28 @@ document.addEventListener("click", async e => {
       if (!await ask("Disconnect this account?", "Posts still waiting for it will fail.", "Disconnect", true)) return;
       await api(`/api/accounts/${d.id}`, {method:"DELETE"}); await tick(); return drawSettings();
     }
+    if (a === "capedit") return openCapEdit();
+    if (a === "capspell") return capSpell(b);
+    if (a === "capreplace") return capReplace();
+    if (a === "capreset") { if (D.cap) { D.cap.reset = true; drawCapEdit(); } return; }
+    if (a === "addcut") return addCut();
+    if (a === "delcut") { D.skip.splice(Number(d.i), 1); return drawTrim(); }
     if (a === "remake") {
-      const body = {}; $$("#clipdlg [data-f]").forEach(i => {
-        body[i.dataset.f] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value;
-      });
-      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Re-making the clip…", "ok"); return tick();
+      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, clipChanges()); toast("Re-making the clip…", "ok"); return tick();
+    }
+    if (a === "preview") {
+      D.look = false; drawStageTools();
+      const stage = $("#stageMain"), jid = D.jid, cid = D.cid, btn = b;
+      const body = clipChanges();
+      btn.disabled = true;
+      stage.innerHTML = `<span class="making">Making a preview…</span>`;
+      try {
+        const r = await send(`/api/jobs/${jid}/clips/${cid}/preview`, body);
+        if (D.jid !== jid || D.cid !== cid) return;
+        stage.innerHTML = `<video src="/media/${esc(jid)}/${esc(r.file)}?v=${r.v}" controls autoplay playsinline></video><span class="prev-tag">Preview, not saved</span>`;
+      } catch (e) { D.sig = ""; drawClipDlg(false); throw e; }
+      finally { btn.disabled = false; }
+      return;
     }
     if (a === "postnow" || a === "postqueue") {
       const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
