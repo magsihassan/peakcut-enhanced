@@ -2,6 +2,7 @@
 directly, with its own empty data folder and the network replaced: nothing outside it is touched."""
 import json
 import os
+PW = "pw-" + os.urandom(6).hex()          # a made-up password, new on every run
 import sys
 import tempfile
 
@@ -33,8 +34,8 @@ check("the sign-in page goes to the dashboard", (c.get("/login").status_code, c.
 st = c.get("/api/status").json()
 check("the page is told there are no accounts", st["accounts"], False)
 check("there is one owner, who may do everything", (st["user"]["is_admin"], st["user"]["name"]), (True, "You"))
-check("nobody can make an account", c.post("/api/auth/signup", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
-check("...or sign in", c.post("/api/auth/login", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
+check("nobody can make an account", c.post("/api/auth/signup", json={"email": "x@example.com", "password": PW}, headers=ORIGIN).status_code, 404)
+check("...or sign in", c.post("/api/auth/login", json={"email": "x@example.com", "password": PW}, headers=ORIGIN).status_code, 404)
 check("the owner's things work", c.post("/api/creators", json={"name": "Someone"}, headers=ORIGIN).status_code, 200)
 check("the owner cannot delete themself", c.post("/api/account/delete", json={"confirm": st["user"]["email"]}, headers=ORIGIN).status_code, 409)
 
@@ -51,7 +52,7 @@ for host in ("localhost:8765", "192.168.1.20:8765", "[::1]:8765", "127.0.0.1"):
     check(f"reached as {host}", c.get("/api/status", headers={"Host": host}).status_code, 200)
 
 # ---- the AI key, from the dashboard
-KEY = "test-key-abcdefgh12345678"
+KEY = "k-" + os.urandom(12).hex()
 a = c.get("/api/ai").json()
 check("no AI to begin with", (a["ready"], a["has_key"], st["ai"]["ready"]), (False, False, False))
 check("the services are listed", [p["id"] for p in a["providers"]][:3], ["gemini", "openai", "xai"])
@@ -64,7 +65,7 @@ check("an address must be a web address", put({"provider": "custom", "models": "
 check("a model id cannot carry anything odd", put({"provider": "gemini", "models": "m\"}; drop", "key": KEY}).status_code, 400)
 check("saving from another website is refused", c.put("/api/ai", json={"provider": "gemini", "models": "m", "key": KEY}, headers={"Origin": "https://evil.example"}).status_code, 403)
 r = put({"provider": "gemini", "models": "model-a, model-b", "key": KEY})
-check("the key is saved", (r.status_code, r.json()["ready"], r.json()["models"], r.json()["key_hint"]), (200, True, ["model-a", "model-b"], "5678"))
+check("the key is saved", (r.status_code, r.json()["ready"], r.json()["models"], r.json()["key_hint"]), (200, True, ["model-a", "model-b"], KEY[-4:]))
 check("the key itself is never sent back", KEY in r.text or KEY in c.get("/api/ai").text or KEY in c.get("/api/status").text, False)
 check("every page now says the AI is ready", c.get("/api/status").json()["ai"], lambda x: x["ready"] and x["provider"] == "Gemini" and x["model"] == "model-a")
 check("it is kept in the data folder", json.loads((config.DATA_DIR / "ai.json").read_text())["key"], KEY)
@@ -107,7 +108,7 @@ ai.httpx.get, ai.httpx.post = fake_get, fake_post
 post = lambda path, body=None: c.post(path, json=body or {}, headers=ORIGIN)  # noqa: E731
 r = post("/api/ai/models", {"provider": "gemini", "key": KEY})
 check("models are listed with a key typed but not saved yet", (r.status_code, r.json().get("models")), (200, ["g-fast"]))
-r = post("/api/ai/models", {"provider": "openai", "key": "sk-whatever-123456"})
+r = post("/api/ai/models", {"provider": "openai", "key": "sk-" + os.urandom(8).hex()})
 check("other services list theirs, in order", r.json().get("models"), ["a-model", "b-model"])
 r = post("/api/ai/models", {"provider": "gemini", "key": "wrong-key-000000000000"})
 check("a refused key is explained without repeating it", (r.status_code, "wrong-key-000000000000" in r.text), (502, False))

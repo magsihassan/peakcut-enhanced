@@ -2,12 +2,13 @@
 correctly. Nothing leaves this machine and no key is needed."""
 import json
 import os
+FAKE_KEY = "k-" + os.urandom(8).hex()    # a made-up AI key, new on every run
 import sys
 import tempfile
 
 os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-ai-")
 os.environ["DATABASE_URL"] = ""
-os.environ.update(PEAKCUT_AI_PROVIDER="gemini", PEAKCUT_AI_MODELS="model-a, model-b", PEAKCUT_AI_KEY="test-key-123456", PEAKCUT_AI_BASE_URL="")
+os.environ.update(PEAKCUT_AI_PROVIDER="gemini", PEAKCUT_AI_MODELS="model-a, model-b", PEAKCUT_AI_KEY=FAKE_KEY, PEAKCUT_AI_BASE_URL="")
 sys.path.insert(0, ".")
 from studio import ai, auth, brain, config, ctx, db, usage  # noqa: E402
 
@@ -63,21 +64,21 @@ def use(provider, base=""):
 use("gemini")
 out, sent, wrote = ai.call("model-a", "hello", brain.SCHEMA)
 check("gemini: answer and tokens", out == [CLIP] and (sent, wrote) == (100, 30), str((out, sent, wrote)))
-check("gemini: key in the header, schema passed as is", seen[0][2].get("x-goog-api-key") == "test-key-123456"
+check("gemini: key in the header, schema passed as is", seen[0][2].get("x-goog-api-key") == FAKE_KEY
       and seen[0][1]["generationConfig"]["responseSchema"] is brain.SCHEMA and seen[0][0].endswith("/model-a:generateContent"))
 
 for name, host in (("openai", "api.openai.com"), ("xai", "api.x.ai"), ("grok", "api.x.ai"), ("groq", "api.groq.com"), ("openrouter", "openrouter.ai")):
     use(name)
     out, sent, wrote = ai.call("model-a", "hello", brain.SCHEMA)
     check(f"{name}: answer unwrapped from a code fence, tokens read", out == [CLIP] and (sent, wrote) == (90, 20), str((out, sent, wrote)))
-    check(f"{name}: right address, key as a bearer token", host in seen[0][0] and seen[0][2].get("Authorization") == "Bearer test-key-123456")
+    check(f"{name}: right address, key as a bearer token", host in seen[0][0] and seen[0][2].get("Authorization") == "Bearer " + FAKE_KEY)
 check("a refused extra setting is dropped and asked again", len(seen) == 2 and "temperature" not in seen[1][1])
 check("the schema is told in the prompt for chat models", '"type": "array"' in seen[1][1]["messages"][0]["content"])
 
 use("anthropic")
 out, sent, wrote = ai.call("model-a", "hello", brain.SCHEMA)
 check("anthropic: answer found inside a sentence, tokens read", out == [CLIP] and (sent, wrote) == (70, 10), str((out, sent, wrote)))
-check("anthropic: key and version headers", seen[0][2].get("x-api-key") == "test-key-123456" and "anthropic-version" in seen[0][2])
+check("anthropic: key and version headers", seen[0][2].get("x-api-key") == FAKE_KEY and "anthropic-version" in seen[0][2])
 
 use("custom", "http://127.0.0.1:1234/v1")
 out, _s, _w = ai.call("model-a", "hello", brain.SCHEMA)
@@ -95,7 +96,7 @@ out, _s, _w = ai.call("model-a", "hello", brain.SCHEMA)
 check("ollama: no key header is sent", "Authorization" not in seen[0][2] and out == [CLIP])
 use("gemini")
 check("gemini without a key is not ready", not ai.ready())
-os.environ["PEAKCUT_AI_KEY"] = "test-key-123456"
+os.environ["PEAKCUT_AI_KEY"] = FAKE_KEY
 config._kept.clear()
 
 # ---- the whole path: a call is made for a user and shows up in their usage, and only theirs

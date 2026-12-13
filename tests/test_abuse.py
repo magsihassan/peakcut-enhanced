@@ -1,10 +1,12 @@
 """Abuse and limit tests against a throwaway PeakCut server. Usage: test_abuse.py <base url> <project root>"""
+import secrets
 import sys
 
 import httpx
 
 BASE = sys.argv[1]
 ORIGIN = {"Origin": BASE}
+PW = "pw-" + secrets.token_hex(6)        # a made-up password, new on every run
 fails = []
 
 
@@ -17,7 +19,7 @@ def check(name, got, want):
 
 c = httpx.Client(base_url=BASE, timeout=60)
 anon = httpx.Client(base_url=BASE, timeout=60)
-r = c.post("/api/auth/signup", json={"email": "zed@example.com", "password": "test-pass-123", "name": "Zed"}, headers=ORIGIN)
+r = c.post("/api/auth/signup", json={"email": "zed@example.com", "password": PW, "name": "Zed"}, headers=ORIGIN)
 assert r.status_code == 200, r.text
 
 # ---- big bodies are refused before anything reads them
@@ -32,7 +34,7 @@ def chunks():
 
 
 check("chunked 640 KB body with no length refused", anon.post("/api/auth/login", content=chunks(), headers={**ORIGIN, "Content-Type": "application/json"}).status_code, lambda s: s in (413, 400))
-check("normal login still works", anon.post("/api/auth/login", json={"email": "zed@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 200)
+check("normal login still works", anon.post("/api/auth/login", json={"email": "zed@example.com", "password": PW}, headers=ORIGIN).status_code, 200)
 
 # ---- the page's cheap check
 s1 = c.get("/api/sync").json()

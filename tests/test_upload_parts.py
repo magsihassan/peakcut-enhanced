@@ -2,6 +2,7 @@
 Usage: test_upload_parts.py <base url of a running test server>"""
 import hashlib
 import os
+PW = "pw-" + os.urandom(6).hex()          # a made-up password, new on every run
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def check(name, ok, extra=""):
 
 def user(email):
     c = httpx.Client(base_url=B, headers={"Origin": B}, timeout=120)
-    c.post("/api/auth/signup", json={"email": email, "password": "test-pass-123", "name": "U"})
+    c.post("/api/auth/signup", json={"email": email, "password": PW, "name": "U"})
     return c
 
 

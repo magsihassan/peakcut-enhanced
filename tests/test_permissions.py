@@ -1,5 +1,6 @@
 """Permission tests against a throwaway PeakCut server. Usage: test_permissions.py <base url> <project root> <python exe>"""
 import os
+PW = "pw-" + os.urandom(6).hex()          # a made-up password, new on every run
 import subprocess
 import sys
 
@@ -23,7 +24,7 @@ def client():
 
 def signup(email, extra=None):
     c = client()
-    r = c.post("/api/auth/signup", json={"email": email, "password": "test-pass-123", "name": "<img src=x onerror=alert(1)>", **(extra or {})}, headers=ORIGIN)
+    r = c.post("/api/auth/signup", json={"email": email, "password": PW, "name": "<img src=x onerror=alert(1)>", **(extra or {})}, headers=ORIGIN)
     assert r.status_code == 200, r.text
     return c, r.json()["user"]
 
@@ -97,17 +98,17 @@ check("disable needs a real boolean", a.post(dis, json={"disabled": "yes"}, head
 check("admin cannot disable self", a.post(f"/api/admin/users/{ua['id']}/disabled", json={"disabled": True}, headers=ORIGIN).status_code, 400)
 check("disable bob", a.post(dis, json={"disabled": True}, headers=ORIGIN).status_code, 200)
 check("bob is signed out at once", b.get("/api/status").status_code, 401)
-check("bob cannot sign back in", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 400)
+check("bob cannot sign back in", client().post("/api/auth/login", json={"email": "bob@example.com", "password": PW}, headers=ORIGIN).status_code, 400)
 check("enable bob", a.post(dis, json={"disabled": False}, headers=ORIGIN).status_code, 200)
 check("disabling is in the admin log", [l["action"] for l in a.get("/api/admin/overview").json()["log"]][:2], ["enable", "disable"])
-check("bob can sign in again", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 200)
-check("a wrong password is refused", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "not-the-password"}, headers=ORIGIN).status_code, 400)
+check("bob can sign in again", client().post("/api/auth/login", json={"email": "bob@example.com", "password": PW}, headers=ORIGIN).status_code, 200)
+check("a wrong password is refused", client().post("/api/auth/login", json={"email": "bob@example.com", "password": PW + "-x"}, headers=ORIGIN).status_code, 400)
 
 # ---- taking the role away works on the very next request
 check("revoke alice", cli("revoke", "alice@example.com").returncode, 0)
 check("old admin session -> gone", a.get("/api/admin/overview").status_code, 404)
 a2 = client()
-a2.post("/api/auth/login", json={"email": "alice@example.com", "password": "test-pass-123"}, headers=ORIGIN)
+a2.post("/api/auth/login", json={"email": "alice@example.com", "password": PW}, headers=ORIGIN)
 check("alice signed in again is a user", a2.get("/admin").status_code, 404)
 
 print("\n%d failed" % len(fails) if fails else "\nALL PASSED")

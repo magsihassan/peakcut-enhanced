@@ -8,7 +8,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: peakcut
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Set POSTGRES_PASSWORD in .env; without it, Docker stops and says it is missing.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: peakcut
     volumes:
       - pgdata:/var/lib/postgresql/data
