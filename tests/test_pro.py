@@ -168,6 +168,26 @@ try:
     check("captions only: the word is heard as it was", (round(heard["text"][2] / 20) * 20, heard["text"][0] > heard["text"][1] * 0.5),
           (440, True))
     check("...and the captions are starred in all three", [heard[k][3] for k in ("beep", "mute", "text")], [True] * 3)
+    # new: muffled. On a sound with every pitch in it (noise), the word keeps its low end and loses its high end.
+    hiss = os.path.join(work, "hiss.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30", "-f", "lavfi",
+                    "-i", "anoisesrc=d=10:c=white:a=0.3:r=44100", "-t", "10", "-c:v", "libx264", "-preset", "ultrafast",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", hiss], check=True)
+    render.render_clip(Path(hiss), Path(work) / "out", "sw-muffle", {"start": 0, "end": 10, "hook": "x", "layout": "crop",
+                       "bleep": True, "bleep_how": "muffle"}, WORDS, 1280, 720)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(Path(work) / "out" / "sw-muffle.mp4"), "-ac", "1", "-ar", "16000",
+                          "-f", "s16le", "-"], capture_output=True).stdout
+    a = np.frombuffer(raw, dtype=np.int16).astype(float) / 32768
+
+    def bands(r):
+        seg = a[int(r[0] * 16000): int(r[1] * 16000)]
+        p, hz = np.abs(np.fft.rfft(seg)) ** 2, np.fft.rfftfreq(len(seg), 1 / 16000)
+        return float(p[hz < 250].sum()), float(p[hz > 1500].sum())
+
+    (lo_w, hi_w), (lo_n, hi_n) = bands(swore), bands(near)
+    check("muffle: the word loses its high end", hi_w < hi_n * 0.02, True)
+    check("...but is still heard, low and dull", lo_w > lo_n * 0.4, True)
+    check("...and the choice is kept", jobs.clean_options({"bleep_how": "muffle"})["bleep_how"], "muffle")
     check("...with the progress bar, the callout and the end card drawn",
           all(x in (Path(work) / "out" / "all.ass").read_text(encoding="utf-8") for x in ("\\clip(0,0,0,12)", "WAIT FOR IT", "FOLLOW FOR MORE")), True)
     a_streams = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name", "-of", "csv=p=0",

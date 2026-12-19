@@ -111,7 +111,7 @@ tag until you first use them.
 - captions that react to the voice, and callouts like WAIT FOR IT
 - built-in sound effects and voice clean-up
 - censored swearing: always starred in the captions (f***), and you choose what happens to the sound: a beep over
-  the word, silence, or nothing (captions only)
+  the word, silence, a muffle (as if behind a wall), or nothing (captions only)
 - a cold open (the best line first, which you can move on the Trim strip)
 - a seamless loop, a progress bar, an end card, and a colour look (Vibrant, Cinematic, Auto fix)
 

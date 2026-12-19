@@ -319,21 +319,38 @@ SWEAR_NOT = ("dickens", "cockpit", "cocktail", "cockroach", "scunthorpe", "fagio
 
 
 # new: what happens to the sound of a sworn word. The captions always show it starred (f***).
-BLEEP_HOW = {"beep": "Beep over it", "mute": "Mute it (silence)", "text": "Leave the sound (captions only)"}
+BLEEP_HOW = {"beep": "Beep over it", "mute": "Mute it (silence)", "muffle": "Muffle it (as if behind a wall)",
+             "text": "Leave the sound (captions only)"}
 MUTE_FADE = 0.02          # seconds the sound takes to fade out and back in around a muted word, so it doesn't click
 
 
 def bleep_how(clip) -> str:
-    """How a clip hides its swearing: "beep" (the way it always was), "mute" or "text"."""
+    """How a clip hides its swearing: "beep" (the way it always was), "mute", "muffle" or "text"."""
     v = (clip or {}).get("bleep_how")
     return v if v in BLEEP_HOW else "beep"
+
+
+def _gate(spans) -> str:
+    """1 everywhere except over each (start, end), where it is 0, sliding between the two in MUTE_FADE seconds."""
+    return "*".join(f"clip((abs(t-{(a + b) / 2:.3f})-{(b - a) / 2:.3f})/{MUTE_FADE},0,1)" for a, b in spans)
 
 
 def mute_filter(spans) -> str:
     """The sound silent over each (start, end), fading out and back in quickly instead of cutting, so no click.
     The sound is cut into small frames first, so the fade is smooth."""
-    terms = "*".join(f"clip((abs(t-{(a + b) / 2:.3f})-{(b - a) / 2:.3f})/{MUTE_FADE},0,1)" for a, b in spans)
-    return f"asetnsamples=n=128:p=0,volume=volume='{terms}':eval=frame"
+    return f"asetnsamples=n=128:p=0,volume=volume='{_gate(spans)}':eval=frame"
+
+
+MUFFLE_HZ = 350           # a muffled word keeps only the sound below this, like a voice through a wall
+
+
+def muffle_filter(spans) -> str:
+    """New: over each (start, end) the sound is muffled instead of silenced: a copy with only its low end is faded
+    in while the clear sound fades out, and back again after the word."""
+    g = _gate(spans)
+    return (f"asetnsamples=n=128:p=0,asplit=2[mfdry][mfwet];"
+            f"[mfwet]lowpass=f={MUFFLE_HZ},lowpass=f={MUFFLE_HZ},volume=1.8,volume=volume='1-({g})':eval=frame[mfwet2];"
+            f"[mfdry]volume=volume='{g}':eval=frame[mfdry2];[mfdry2][mfwet2]amix=inputs=2:normalize=0")
 
 
 def is_swear(word: str) -> bool:
