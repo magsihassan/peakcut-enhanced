@@ -818,10 +818,10 @@ def _split_top(frame, zoom, fps):
     even = lambda v: max(2, int(round(v / 2)) * 2)                                     # noqa: E731
     sw, sh = even(W * (x1 - x0) / fw), even(SPLIT_TOP * (y1 - y0) / fh)
     ox, oy = round(W * (x0 - fx) / fw), round(SPLIT_TOP * (y0 - fy) / fh)
-    return (f"[0:v]fps={config.OUT_FPS},split=2[ta][tb];"
-            f"[ta]scale=270:240:force_original_aspect_ratio=increase,crop=270:240,boxblur=6:2,"
+    return (f"[0:v]fps={config.OUT_FPS},split=2[sbga][sbgb];"
+            f"[sbga]scale=270:240:force_original_aspect_ratio=increase,crop=270:240,boxblur=6:2,"
             f"scale={W}:{SPLIT_TOP},eq=brightness=-0.14:saturation=1.15[tbg];"
-            f"[tb]crop=iw*{x1 - x0:.5f}:ih*{y1 - y0:.5f}:iw*{x0:.5f}:ih*{y0:.5f},scale={sw}:{sh}[tfg];"
+            f"[sbgb]crop=iw*{x1 - x0:.5f}:ih*{y1 - y0:.5f}:iw*{x0:.5f}:ih*{y0:.5f},scale={sw}:{sh}[tfg];"
             f"[tbg][tfg]overlay={ox}:{oy},setsar=1{zoomf}[cam];")
 
 

@@ -123,6 +123,12 @@ try:
     o2 = render.render_clip(irl, work / "out", "s2", dict(clip, frame=[0, 0, 9, 0], emoji=False, impact=False, sfx=False),
                             words, 1280, 720, background=(gameplay.file(UID, name1), 0.0), draft=True)
     check("zoomed all the way out, a quick preview of it is made", (work / "out" / "s2.mp4").is_file() and o2["layout"] == "split")
+    # zoomed out (blurred edges) with a part cut out of the middle: the two steps used to share a name and fail
+    o4 = render.render_clip(irl, work / "out", "s4", dict(clip, frame=[0.1159, -0.1132, 0.735, 1.1615], skip=[[2.0, 4.0]],
+                            emoji=False, impact=False, sfx=False, loop=True), words, 1280, 720,
+                            background=(gameplay.file(UID, name1), 0.0))
+    check("zoomed out with a part cut out, the clip is made, that much shorter", (o4["layout"], round(length_of(work / "out" / "s4.mp4"))),
+          ("split", 5))
     o3 = render.render_clip(irl, work / "out", "s3", dict(clip, emoji=False, impact=False, sfx=False), words, 1280, 720)
     check("with no gameplay video, the clip is made with the whole picture", o3["layout"], "blur")
 
