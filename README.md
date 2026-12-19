@@ -27,8 +27,12 @@ clip, and more.
 ## What it does
 
 - **Clips from any video.** It turns the speech into text on your own machine, asks the AI which moments would hold
-  a stranger's attention, and makes each one into a vertical clip with captions in one of three styles (Bounce,
-  Hype, Clean).
+  a stranger's attention, and makes each one into a vertical clip with captions in one of seven styles (see
+  [Text and captions](#the-clip-editor)).
+- **YouTube's "Most replayed".** On YouTube videos that have the Most replayed graph, PeakCut Enhanced reads it and
+  tells the AI which parts viewers went back to watch again, the strongest sign of a great moment. Those clips get
+  a **Most replayed** badge, and the graph is drawn above the Trim strip in the editor, so you can stretch a clip to
+  where viewers rewatched. With no AI, the most replayed parts are clipped first.
 - **Twitch and Kick clips into shorts.** Paste a clip link, or upload a clip you downloaded, and the whole clip
   becomes one short: the streamer's webcam on top, the game below, a heading between them and word-by-word
   captions. Choose **Just download** under **Options, What to make** to keep a clip exactly as it is.
@@ -52,8 +56,8 @@ clip, and more.
   own frame rate (60 fps stays 60) and a finer encode. This is on by itself for Twitch and Kick clip links. Making a
   clip this way takes two to three times longer.
 - **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a model on your own machine through Ollama, or
-  any service that speaks the OpenAI chat format. With no AI at all it still works: clips are then picked by how
-  loud the moments are.
+  any service that speaks the OpenAI chat format. With no AI at all it still works: clips are then picked from
+  YouTube's Most replayed graph (when there is one) and by how loud the moments are.
 - **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server you can turn
   accounts on, with email or Google sign-in and an admin dashboard.
 
@@ -91,6 +95,12 @@ tag until you first use them.
 
 **Text and captions**
 
+- Seven caption styles: Bounce, Hype and Clean, plus **Karaoke** (each word fills with colour as it is said),
+  **Pop-in** (words pop in one at a time as they are said), **Typewriter** (letters appear as if typed) and
+  **Keywords only** (just the word that matters in each line, big).
+- **Speaker colours** (in Pro editing, Text): each person's words in their own colour, for podcasts, duos and
+  interviews. It tells voices apart on your own machine, with two small models (about 33 MB) downloaded the first
+  time you use it.
 - **Fix caption words** lets you type over anything misheard. You can also find and replace, and put an emoji on
   any word.
 - **Live look** shows the heading and captions drawn on the clip as you type. Drag either one up or down.
@@ -108,7 +118,7 @@ tag until you first use them.
 
 - emoji on key words, a quick zoom on the loudest moments, and cutting out dead air
 - hiding jump cuts, slow motion on the big moment, and shake and flash on impact
-- captions that react to the voice, and callouts like WAIT FOR IT
+- captions that react to the voice, speaker colours, and callouts like WAIT FOR IT
 - built-in sound effects and voice clean-up
 - censored swearing: always starred in the captions (f***), and you choose what happens to the sound: a beep over
   the word, silence, a muffle (as if behind a wall), or nothing (captions only)

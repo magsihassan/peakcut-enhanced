@@ -21,7 +21,20 @@ STYLES = {
              "strong": "00D7FF", "outline": 7, "pop": 114, "upper": True, "per": 2},
     "clean": {"label": "Clean", "font": "Poppins ExtraBold", "size": 100, "base": "FFFFFF", "active": "6BD7FF",
               "strong": "FFFFFF", "outline": 5, "pop": 106, "upper": False, "per": 4},
+    # new: four more ways for the words to move ("anim"; the three above all "bounce")
+    "karaoke": {"label": "Karaoke", "font": "Poppins ExtraBold", "size": 116, "base": "FFFFFF", "active": "00D7FF",
+                "strong": "FFFFFF", "outline": 7, "pop": 100, "upper": True, "per": 4, "anim": "karaoke"},
+    "pop": {"label": "Pop-in", "font": "Anton", "size": 150, "base": "FFFFFF", "active": "00F0FF",
+            "strong": "00F0FF", "outline": 8, "pop": 118, "upper": True, "per": 3, "anim": "pop"},
+    "typewriter": {"label": "Typewriter", "font": "Archivo Black", "size": 96, "base": "FFFFFF", "active": "FFFFFF",
+                   "strong": "6BD7FF", "outline": 6, "pop": 100, "upper": False, "per": 5, "anim": "type"},
+    "keywords": {"label": "Keywords only", "font": "Anton", "size": 230, "base": "FFFFFF", "active": "00D7FF",
+                 "strong": "00D7FF", "outline": 10, "pop": 116, "upper": True, "per": 3, "anim": "keywords"},
 }
+# Words that are never the one word shown by "Keywords only".
+SMALL_WORDS = set("a an and are as at be but by do for from had has have he her his i if in is it its i'm just like me "
+                  "my no not of oh on or our she so that the then there they this to up us was we were what when who will "
+                  "with yeah you your".split())
 HOOK = {"font": "Poppins ExtraBold", "size": 96, "ink": "14100E", "box": "FFFFFF", "pad_x": 36, "pad_y": 22, "radius": 26,
         "max_w": 900}
 STACK_HOOK = {"font": "Archivo Black", "size": 118, "outline": 9, "shadow": 4, "max_w": 980}
@@ -82,7 +95,8 @@ def live_look_specs() -> dict:
     """New: what the editor's live look needs to draw the heading and captions as the clip will: each style's
     font, size in pixels of the 1920-high frame, colours and outline."""
     caps = {k: {"font": FONT_FILES.get(v["font"]), "em": round(_Font.get(v["font"]).em(v["size"]), 1),
-                "base": _css(v["base"]), "active": _css(v["active"]), "outline": v["outline"], "upper": v["upper"]}
+                "base": _css(v["base"]), "active": _css(v["active"]), "outline": v["outline"], "upper": v["upper"],
+                "anim": v.get("anim", "bounce")}
             for k, v in STYLES.items()}
     return {"H": H, "W": W, "caps": caps,
             "box": {"font": FONT_FILES[HOOK["font"]], "em": round(_Font.get(HOOK["font"]).em(HOOK["size"]), 1),
@@ -491,6 +505,19 @@ def _key(word):
     return re.sub(r"[^a-z0-9']", "", word.lower())
 
 
+def _keyword(g, texts, strong) -> int:
+    """New: which word of a line "Keywords only" shows: one the AI marked as carrying the punch, or a shouted one,
+    or else the longest word that isn't a small one (the, and, you...)."""
+    for i, w in enumerate(g):
+        if _key(w["w"]) in strong:
+            return i
+    for i, w in enumerate(g):
+        if w.get("loud"):
+            return i
+    big = [i for i, w in enumerate(g) if _key(w["w"]) not in SMALL_WORDS]
+    return max(big or range(len(g)), key=lambda i: len(texts[i]))
+
+
 def _groups(words, per):
     out, cur = [], []
     for w in words:
@@ -591,6 +618,7 @@ def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y, hoo
     """The captions and heading of a clip. `extra` is more lines to draw (flashes, callouts, a progress bar...).
     Given a `glyphs` list, typed emoji are left out of the text and listed there, to be laid on in colour."""
     st = STYLES.get(style_name, STYLES["bounce"])
+    anim = st.get("anim", "bounce")
     loud_c = LOUD_COLOUR if st["active"] != LOUD_COLOUR else LOUD_COLOUR_ALT
     words = [dict(w, s=w["s"] - CAPTION_LEAD, e=w["e"] - CAPTION_LEAD) for w in words]
     strong = {_key(h) for h in highlight if _key(h)}
@@ -636,6 +664,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             fs = max(44, min(int(st["size"] * 0.7), int(1500 / max(1, len(line)) * 1.6)))
             ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(g_end)},Cap,,60,60,0,,{{\\an5\\pos({W // 2},{cap_y:.0f})\\q0\\fs{fs}}}{line}")
             continue
+        if anim == "keywords":                   # new: only the word that matters, big, popping in when it is said
+            k = _keyword(g, texts, strong)
+            g, texts = [g[k]], [texts[k]]
         size = st["size"]
         gap = f.width("n n", size) - 2 * f.width("n", size) + (2 * st["outline"] + 6) * size / st["size"]   # a space, plus room for both outlines
         total = sum(f_w(t, size) for t in texts) + gap * (len(texts) - 1)
@@ -660,6 +691,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 p = max(104, min(st["pop"], 100 + int(2200 / max(wd, 1))))   # long words grow less, so they never touch their neighbours
                 pos = f"\\an5\\pos({cx:.0f},{cy:.0f})\\fs{size}"
                 base = st["strong"] if _key(w["w"]) in strong else st["base"]
+                if w.get("spk") and SPEAKER_COLOURS[w["spk"] % len(SPEAKER_COLOURS)]:
+                    base = SPEAKER_COLOURS[w["spk"] % len(SPEAKER_COLOURS)]       # new: who said it
+                if anim != "bounce":                     # new: the four other ways for the words to move
+                    if w.get("loud"):
+                        base = loud_c                    # shouted: in red, whichever way the words move
+                    ev += _moving_word(anim, st, pos, t, base, a, b, g_start, g_end, w["e"] - w["s"], p)
+                    continue
                 if a - g_start >= 0.02:                                                   # waiting to be said
                     ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
                 if b - a >= 0.02 and w.get("loud"):                                        # shouted: bigger, red, a shake
@@ -676,8 +714,42 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + "\n".join(ev + list(extra)) + "\n"
 
 
+def _moving_word(anim, st, pos, t, base, a, b, g_start, g_end, spoken, p) -> list:
+    """New: one word of a caption line, for the karaoke, pop-in, typewriter and keywords-only styles. `a` and `b`
+    are when the word starts and when the next one does (in the clip), `spoken` how long the word itself is said."""
+    ev = []
+    say = max(0.08, min(b - a, max(0.12, spoken)))           # how long the word takes, never past the next one
+    if anim == "karaoke":
+        # The whole line is up; each word fills with colour from left to right as it is said, and stays filled.
+        if a - g_start >= 0.02:
+            ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
+        if g_end - a >= 0.02:
+            fill = st["active"] if base == st["base"] else base
+            ev.append(f"Dialogue: 2,{_ts(a)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\1c&H{fill}&\\2c&H{st['base']}&"
+                      f"\\kf{max(1, round(say * 100))}}}{t}")
+    elif anim == "type":
+        # Nothing until the word is said, then its letters appear one at a time, as if typed.
+        if g_end - a >= 0.02:
+            each = max(1, round(say * 100 / max(1, len(t))))
+            ev.append(f"Dialogue: 2,{_ts(a)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\1c&H{base}&\\2a&HFF&}}"
+                      + "".join(f"{{\\ko{each}}}{ch}" for ch in t))
+    else:
+        # pop (and keywords only): nothing until the word is said, then it pops in, in colour while it is said,
+        # and stays until the line goes.
+        if g_end - a >= 0.02:
+            q, lit = p + 10, int(say * 1000)
+            on = st["active"] if base == st["base"] else base
+            ev.append(f"Dialogue: 2,{_ts(a)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{on}&\\fscx30\\fscy30\\alpha&H60&"
+                      f"\\t(0,90,\\fscx{q}\\fscy{q}\\alpha&H00&)\\t(90,180,\\fscx100\\fscy100)"
+                      f"\\t({lit},{lit + 120},\\c&H{base}&)}}{t}")
+    return ev
+
+
 # ---------------------------------------------------------------- drawn on top: flash, callouts, progress bar, end card
 LOUD_COLOUR, LOUD_COLOUR_ALT = "3030FF", "00D7FF"     # red for a shouted word (gold if the style's own colour is red)
+# new: speaker colours. The first person heard keeps the style's own colour; the next ones are sky blue, green and
+# pink (as ASS writes colours: blue, green, red). None of them is the yellow or red a word is lit up in.
+SPEAKER_COLOURS = (None, "FFC94D", "7DFF8A", "E59CFF")
 BRAND = "338BFF"          # PeakCut orange, as ASS writes colours (blue, green, red)
 CALLOUT = {"box": "00E1FF", "ink": "14100E", "size": 74, "pad_x": 30, "pad_y": 16, "show": 1.7}
 

@@ -773,6 +773,11 @@ img.av{object-fit:cover}
 .veil svg{width:15px;height:15px;margin-left:2px}
 .badge{position:absolute;top:10px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-sm);background:#fff;color:var(--brand-ink)}
 .badge.l{left:10px}.badge.r{right:10px}
+.badge.rp{top:auto;bottom:10px;left:10px;background:#17110E;color:#fff}
+.badge.rp-in{position:static;margin-left:6px;background:#17110E;color:#fff}
+.trim-replay{position:relative;height:24px;background:#17110E;border-bottom:1px solid #2A211C}
+.trim-replay svg{display:block;width:100%;height:100%}
+.trim-replay span{position:absolute;left:8px;top:3px;font-size:10px;font-weight:700;color:#fff;letter-spacing:.02em;pointer-events:none}
 .badge.s-hi{background:var(--brand);color:var(--brand-ink)}.badge.s-mid{background:#FFE3CC;color:var(--brand-ink)}
 .making{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--dim);font-size:13px;font-weight:500;background:linear-gradient(110deg,#F4EFEE 30%,#FBF8F7 50%,#F4EFEE 70%);background-size:220% 100%;animation:shim 1.6s linear infinite}
 @keyframes shim{to{background-position:-220% 0}}
@@ -1646,7 +1651,7 @@ function drawAdd(variant) {
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 60, 10, 180, 5, "s")}
       </div></div>
-      <div class="ob o-look"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
+      <div class="ob o-look" data-newk="capstyles"><div class="ot cap-head"><span id="o_style_label">Caption style${newTag("capstyles")}</span>
         <label><input type="checkbox" id="o_captions" data-caption-toggle ${c?.captions === false ? "" : "checked"}>Generate captions</label></div>
         ${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce", c?.captions === false)}</div>
       <div class="ob o-look"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "blur")}
@@ -1671,7 +1676,8 @@ const PRO = [
   {g: "Picture", items: [["zoom", "Zoom in on big moments"], ["jumpcut", "Hide jump cuts", "every other part a little closer"],
     ["ramp", "Slow motion on the big moment"], ["impact", "Shake and flash on impact"]]},
   {g: "Text", items: [["emoji", "Emoji on key words"], ["react", "Captions react to the voice", "shouted words bigger, red, shaking"],
-    ["callouts", "Callouts", "WAIT FOR IT, LOOK, with an arrow"], ["stickers", "Reaction stickers", "LOL, NO WAY, SHEESH… with a pop", "stickers"]]},
+    ["callouts", "Callouts", "WAIT FOR IT, LOOK, with an arrow"], ["stickers", "Reaction stickers", "LOL, NO WAY, SHEESH… with a pop", "stickers"],
+    ["speakers", "Speaker colours", "each person's words in their own colour (downloads 33 MB once)", "speakers"]]},
   {g: "Sound", items: [["sfx", "Sound effects", "whoosh on cuts, boom on hits, a riser"], ["clean_audio", "Clean up the voice", "less hiss, voice above the game"],
     ["bleep", "Censor swearing", "f*** in the captions, and a beep, silence, a muffle or nothing over the word", "bleephow"]]},
   {g: "Structure", items: [["cut_silence", "Cut out dead air"], ["cold_open", "Cold open", "the best line first, then from the start"],
@@ -1722,11 +1728,19 @@ function syncMode() {
   $$(".o-look").forEach(b => b.style.display = mode === "download" ? "none" : "");
   return mode;
 }
-const CAP_LOOK = {bounce:{font:"'Archivo Black'", hl:"#FFFF00", up:true}, hype:{font:"Anton", hl:"#FF3C3C", up:true}, clean:{font:"Poppins", hl:"#6BD7FF", up:false, w:800}};
+const CAP_LOOK = {bounce:{font:"'Archivo Black'", hl:"#FFFF00", up:true}, hype:{font:"Anton", hl:"#FF3C3C", up:true}, clean:{font:"Poppins", hl:"#6BD7FF", up:false, w:800},
+  // new: four more ways for the words to move
+  karaoke:{font:"Poppins", hl:"#FFD700", up:true, w:800, kind:"karaoke"}, pop:{font:"Anton", hl:"#FFF000", up:true, kind:"pop"},
+  typewriter:{font:"'Archivo Black'", hl:"#FFFFFF", up:false, kind:"type"}, keywords:{font:"Anton", hl:"#FFD700", up:true, kind:"keywords"}};
 function capPrev(k) {
   const s = CAP_LOOK[k] || {font:"inherit", hl:"#FF8B33", up:true};
   const t = s.up ? ["CLIP", "THIS"] : ["Clip", "this"];
-  return `<span class="cap-prev" style="font-family:${s.font},sans-serif;font-weight:${s.w || 400}">${t[0]}&nbsp;<b style="color:${s.hl}">${t[1]}</b></span>`;
+  const inner = s.kind === "karaoke" ? `<b style="color:${s.hl}">CLIP TH</b>IS`                  // filling as it is said
+    : s.kind === "pop" ? `CLIP&nbsp;<b style="color:${s.hl};font-size:1.3em">THIS</b>`              // popping in
+    : s.kind === "type" ? `Clip th<b style="color:#FF8B33">|</b>`                                   // being typed
+    : s.kind === "keywords" ? `<b style="color:${s.hl};font-size:1.5em">THIS</b>`                   // one big word
+    : `${t[0]}&nbsp;<b style="color:${s.hl}">${t[1]}</b>`;
+  return `<span class="cap-prev" style="font-family:${s.font},sans-serif;font-weight:${s.w || 400}">${inner}</span>`;
 }
 function picker(id, aria, items, val) {
   const cur = items.find(x => String(x.v) === String(val)) || items[0];
@@ -2028,7 +2042,7 @@ function clipHtml(j, c) {
   const key = `c:${j.id}:${c.id}`, busyClip = c.status === "queued" || c.status === "rendering";
   return `<article class="clip ${sel().has(key) ? "picked" : ""}">
     <button class="shot" data-act="openclip" ${a} aria-label="Open clip: ${esc(c.title || c.hook)}">${body}
-      <span class="badge l ${scoreCls(c.score)}" title="AI score">${c.score || "Hand"}</span><span class="badge r">${fmt(c.end - c.start)}</span></button>
+      <span class="badge l ${scoreCls(c.score)}" title="AI score">${c.score || "Hand"}</span><span class="badge r">${fmt(c.end - c.start)}</span>${c.replayed ? `<span class="badge rp" title="Viewers watched this part again the most on YouTube (Most replayed)">Most replayed</span>` : ""}</button>
     <div class="clip-body">
       <div class="hook">${esc(c.hook || "Untitled clip")}</div>
       <div class="ttl">${esc(c.title)}</div>
@@ -2487,7 +2501,7 @@ function drawClipDlg(full) {
   if (full) {
     dlg.innerHTML = `<div class="editor"><div class="stage" id="stage"><div class="stage-main" id="stageMain">${stage}</div><div class="stage-tools" id="stageTools"></div></div>
       <div class="panel">
-        <div class="job-head" style="margin:0"><div><span class="badge ${scoreCls(c.score)}" style="position:static">${c.judges ? "Words " + c.judges.words + (c.judges.reaction ? " · Reaction " + c.judges.reaction : "") : c.score ? "Score " + c.score : "Clipped by hand"}</span>
+        <div class="job-head" style="margin:0"><div><span class="badge ${scoreCls(c.score)}" style="position:static">${c.judges ? "Words " + c.judges.words + (c.judges.reaction ? " · Reaction " + c.judges.reaction : "") : c.score ? "Score " + c.score : "Clipped by hand"}</span>${c.replayed ? `<span class="badge rp-in" title="Viewers watched this part again the most on YouTube (Most replayed)">Most replayed</span>` : ""}
           <p class="sub" style="margin-top:8px">${esc(c.reason || "")}</p></div><button class="btn icon ghost" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
         <h3>On the video</h3>
         <div class="hook-row"><label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
@@ -2496,7 +2510,7 @@ function drawClipDlg(full) {
         <label class="sw"><input type="checkbox" data-f="captions" data-caption-toggle ${c.captions === false ? "" : "checked"}>Generate captions</label>
         <div class="capedit" id="capedit"><button type="button" class="btn sm" data-act="capedit">${ic("chat")}${c.edited_span ? "Edit the caption words again" : "Fix caption words"}</button>
           ${c.edited_span ? `<span class="help">Your corrected captions are used.</span>` : ""}</div>
-        <div class="two"><label class="f">Caption style<select data-f="style" data-caption-style ${c.captions === false ? "disabled" : ""}>${opts(S.status.styles, c.style)}</select></label>
+        <div class="two"><label class="f" data-newk="capstyles">Caption style${newTag("capstyles")}<select data-f="style" data-caption-style ${c.captions === false ? "disabled" : ""}>${opts(S.status.styles, c.style)}</select></label>
           <label class="f">Layout<select data-f="layout">${opts(S.status.layouts, c.layout)}</select></label></div>
         <div id="followbox" data-newk="follow" ${FOLLOW_LAYOUTS.includes(c.layout) ? "" : "hidden"}><label class="sw"><input type="checkbox" data-f="follow" ${c.follow ? "checked" : ""}>
           <span>Follow the person as they move${newTag("follow")}<small>The frame glides along with whoever is in its middle</small></span></label></div>
@@ -2522,7 +2536,7 @@ function drawClipDlg(full) {
           <span class="help" id="sxcount">${soundCount(c)}</span></div>
           <button type="button" class="btn sm" data-act="sxopen">${ic("radio")}Open</button></div>` : ""}
         <h3>Trim${newTag("wave")}</h3>
-        <div class="trim" id="trim" hidden data-newk="wave"><div class="trim-strip" id="tstrip"><img alt="Pictures across the clip: drag the orange edges to trim it" draggable="false">
+        <div class="trim" id="trim" hidden data-newk="wave"><div class="trim-strip" id="tstrip"><div class="trim-replay" id="treplay" hidden></div><img alt="Pictures across the clip: drag the orange edges to trim it" draggable="false">
           <img class="trim-wave" id="twave" hidden alt="" title="The sound: tall where it is loud, flat where it is quiet">
           <i class="trim-sel" id="tsel"><b class="trim-h" data-h="start" aria-hidden="true"></b><b class="trim-h" data-h="end" aria-hidden="true"></b></i><span id="tcuts"></span><span id="tcold"></span></div>
           <div class="trim-info" id="tinfo"></div>
@@ -2667,13 +2681,14 @@ function drawLook() {
   const [dh, dc] = lookDefaults(layout, c);
   const hy = D.hookPos ?? (D.posReset ? null : c.hook_pos) ?? dh, cy = D.capPos ?? (D.posReset ? null : c.cap_pos) ?? dc;
   const cs = L.caps[style] || L.caps.bounce, outline = ["stack", "split"].includes(layout), hs = outline ? L.outline : L.box;
-  const words = D.lookWords && D.lookWords.length ? D.lookWords : ["THIS", "IS", "LIVE"];
+  let words = D.lookWords && D.lookWords.length ? D.lookWords : ["THIS", "IS", "LIVE"];
+  if (cs.anim === "keywords") words = ["", words[1] ?? words[0]];            // new: only the word that matters
   const moved = D.posSet || (!D.posReset && (c.hook_pos != null || c.cap_pos != null));
   main.innerHTML = `<div class="look" id="look"><img id="lookpic" src="/media/${esc(j.id)}/${esc(c.id)}.look.jpg?v=${c.version}" alt="">
     ${hook.trim() ? `<div class="lk-item lk-hook ${outline ? "outline" : "box"}" data-drag="hook" title="Drag up or down"
       style="top:${hy * 100}%;font-family:'${LOOK_FONT[hs.font]}';font-size:calc(var(--k)*${hs.em}px);max-width:calc(var(--k)*${hs.max_w + (outline ? 0 : 2 * hs.pad_x)}px);width:max-content;--ol:${hs.outline || 0}">${esc(hook)}</div>` : ""}
     ${capsOn ? `<div class="lk-item lk-cap" data-drag="cap" title="Drag up or down"
-      style="top:${cy * 100}%;font-family:'${LOOK_FONT[cs.font]}';font-size:calc(var(--k)*${cs.em}px);--ol:${cs.outline};color:${cs.base};text-transform:${cs.upper ? "uppercase" : "none"};white-space:nowrap">${words.map((w, i) => i === 1 ? `<b style="color:${cs.active}">${esc(w)}</b>` : esc(w)).join(" ")}</div>` : ""}
+      style="top:${cy * 100}%;font-family:'${LOOK_FONT[cs.font]}';font-size:calc(var(--k)*${cs.em}px);--ol:${cs.outline};color:${cs.base};text-transform:${cs.upper ? "uppercase" : "none"};white-space:nowrap">${words.map((w, i) => i === 1 ? `<b style="color:${cs.active}">${esc(w)}</b>` : esc(w)).join(" ").trim()}</div>` : ""}
     <div class="look-tip" id="looktip">Drag the big text or the captions up or down. Then Save and re-make.${moved ? `<button type="button" data-act="lookreset">Put them back</button>` : ""}</div></div>`;
   const look = $("#look");
   look.style.setProperty("--k", String(look.clientHeight / 1920));
@@ -3588,11 +3603,27 @@ async function loadStrip(j, c) {
     img.src = url;                                  // a data: address: the page only shows its own and data: pictures
     D.strip = {lo, hi, min: c.src_offset ?? 0, max: c.src_end ?? j.duration ?? hi};
     t.hidden = false;
+    drawReplays(j);
     drawTrim();
     loadWave(j, c);
   } catch {}
 }
 const trimIn = k => $(`#clipdlg [data-f="${k}"]`);
+/* ---- new: YouTube's "Most replayed" graph above the pictures, so a clip can be stretched to where viewers
+   watched again. Only YouTube videos that have the graph show it. */
+function drawReplays(j) {
+  const box = $("#treplay"), s = D.strip; if (!box || !s) return;
+  const span = s.hi - s.lo, pts = (j.replays || []).filter(([a, b]) => b > s.lo && a < s.hi);
+  if (pts.length < 2) { box.hidden = true; return; }
+  const xy = pts.map(([a, b, v]) => [Math.max(0, Math.min(1000, ((a + b) / 2 - s.lo) / span * 1000)), 100 - v * 92]);
+  const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  box.innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="${xy[0][0].toFixed(1)},100 ${line} ${xy[xy.length - 1][0].toFixed(1)},100" fill="#FF8B33" fill-opacity=".55"/>
+    <polyline points="${line}" fill="none" stroke="#FFB27A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <span>MOST REPLAYED</span>`;
+  box.title = "YouTube's Most replayed graph: higher where viewers watched again";
+  box.hidden = false;
+}
 function drawTrim() {
   const s = D.strip, sel = $("#tsel"); if (!s || !sel) return;
   const a = Number(trimIn("start").value), b = Number(trimIn("end").value), span = s.hi - s.lo;

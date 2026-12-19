@@ -421,7 +421,7 @@ def mark_loud(words, levels, step=0.1):
 
 
 EXTRA_KEYS = ("jumpcut", "ramp", "impact", "react", "callouts", "sfx", "clean_audio", "bleep", "cold_open", "loop",
-              "progress", "endcard", "stickers")
+              "progress", "endcard", "stickers", "speakers")
 
 
 def wants_levels(clip) -> bool:

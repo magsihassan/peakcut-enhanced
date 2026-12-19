@@ -12,7 +12,7 @@ import traceback
 import uuid
 from pathlib import Path
 
-from . import brain, config, creators, polish, ctx, facecam, gameplay, games, load, media, quality, render, roman, safe, sfx, transcribe, usage
+from . import brain, config, creators, polish, ctx, facecam, gameplay, games, load, media, quality, render, roman, safe, sfx, speakers, transcribe, usage
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -769,7 +769,7 @@ def preview(jid, cid, changes: dict) -> str:
         _make(job, new, words, preview_name(cid), draft=True)
     finally:
         PREVIEWS.release()
-    for k in ("cold", "labels", "sticker_ai"):   # asked of the AI for the preview: kept, so the re-make doesn't ask again
+    for k in ("cold", "labels", "sticker_ai", "spk"):   # worked out for the preview: kept, so the re-make doesn't do it again
         if new.get(k) and new.get(k) != clip.get(k):
             clip[k] = new[k]
     save(job)
@@ -833,6 +833,8 @@ def _make(job, clip, words, name, draft=False) -> dict:
     if clip.get("callouts") and (clip.get("labels") or {}).get("for") == span and clip["labels"].get("items") is not None:
         local["callout_list"] = [dict(x, t=x["t"]) for x in clip["labels"]["items"]]
     near = _caption_words(job, clip, words, off) if clip.get("captions", True) else []
+    if clip.get("speakers") and near:            # new: each person's words in their own colour
+        near = _with_speakers(job, clip, src, off, near)
     speech = None
     if clip.get("cut_silence") and not near:      # captions off: dead air is still found from what was said
         speech = [dict(w, s=w["s"] - off, e=w["e"] - off) for w in _with_edits(clip, words)
@@ -1112,6 +1114,22 @@ def render_one(job, clip, words):
     save(job)
 
 
+def _with_speakers(job, clip, src, off, near):
+    """New: the caption words, each marked with who said it. Who speaks when is found once for each stretch of the
+    clip and kept with it, so a re-make doesn't work it out again. If it can't be found, the words stay as they were."""
+    span = [round(clip["start"], 2), round(clip["end"], 2)]
+    got = clip.get("spk") or {}
+    if got.get("for") != span:
+        try:
+            segs = speakers.find(src, clip["start"] - off, clip["end"] - off)
+        except Exception as e:  # noqa: BLE001 - the clip is still made, in the usual colours
+            print(f"  speaker colours left out for {clip.get('id')}: {e}", flush=True)
+            return near
+        got = {"for": span, "segs": [[round(a + off, 2), round(b + off, 2), k] for a, b, k in segs]}
+        clip["spk"] = got
+    return speakers.tag(near, [(a - off, b - off, k) for a, b, k in got["segs"]])
+
+
 def _caption_words(job, clip, words, off):
     span = [round(clip["start"], 2), round(clip["end"], 2), "en2"]      # "en2": captions made always-English
     if clip.get("fixed_for") == span and clip.get("fixed_words") and not any(
@@ -1342,7 +1360,7 @@ def _run_short(job):
         if meta["is_live"]:
             raise RuntimeError("This link is a live stream, so it would never finish downloading. Open the creator, "
                                "put this link under Setup, and press Start recording instead.")
-        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
+        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"], replays=meta.get("replays") or None)
         if not just and meta["duration"] > 0:
             _short_span(o, meta["duration"])              # too long: said now, before anything is downloaded
         if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
@@ -1456,7 +1474,8 @@ def _run_job(job):
         if meta["is_live"]:
             raise RuntimeError("This link is a live stream, so it would never finish downloading. Open the creator, "
                                "put this link under Setup, and press Start recording instead.")
-        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
+        # new: YouTube's "Most replayed" graph, where the video has one, to help find the best moments
+        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"], replays=meta.get("replays") or None)
         if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
             _set(job, thumb=True)
         usage.set_context(job["creator"], meta["title"])
@@ -1605,8 +1624,10 @@ def _run_job(job):
             continue
         quota = max(1, math.ceil(left / (len(blocks) - bi)))
         s0 = int((a - lo) / 16000)
+        here = [[x - shift, y - shift, v] for x, y, v in job.get("replays") or () if y > shift and x < b / 16000]
         found, ai = brain.find_clips(bw, db[s0: s0 + int((b - a) / 16000) + 1], (b - a) / 16000, job["title"],
-                                     job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append, game=game)
+                                     job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append, game=game,
+                                     replays=here)
         tokens += ai.get("tokens", 0)
         model = ai.get("model") or model
         if ai.get("note"):

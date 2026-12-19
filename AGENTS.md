@@ -41,6 +41,7 @@ are there, and only then offer to delete the old folder. Never delete anything w
 | `studio/render.py` | Cutting, layouts and captions (ffmpeg and Pillow) |
 | `studio/sfx.py` | The sound effects (made from code, no recordings) and people's own sound files |
 | `studio/thumbs.py` | The thumbnail maker: the best moments of a clip and the thumbnail styles |
+| `studio/speakers.py` | Who is talking, for speaker colours in captions (two small models, downloaded on first use) |
 | `studio/media.py` | Downloading (yt-dlp), probing, audio |
 | `studio/auth.py`, `studio/account.py`, `studio/admin.py` | Sign-in, deleting things, the admin dashboard |
 | `studio/db.py` | Database tables (SQLAlchemy core; SQLite or PostgreSQL) |

@@ -34,7 +34,9 @@ SCHEMA = {
 HEAD = """You are a clip scout for short-form gaming and streaming videos (YouTube Shorts, Reels, TikTok).
 Below is a timestamped transcript of part of a video. Each line starts with [seconds]. Lines marked (LOUD)
 are where the audio got much louder than usual: shouting, laughing, sudden action. Lines marked (CHAT)
-are where the live chat suddenly got much busier, which usually means viewers reacted to something.
+are where the live chat suddenly got much busier, which usually means viewers reacted to something. Lines marked
+(REPLAYED) are where viewers of this video went back and watched it again the most (YouTube's "Most replayed"):
+the strongest sign there is that something worth clipping happens there, so look hard at those lines.
 
 Video title: {title}
 Channel: {uploader}
@@ -116,8 +118,47 @@ def _num(v, default=0.0):
 
 
 def _fmt(lines):
-    return "\n".join(f"[{l['s']:.1f}] {'(LOUD) ' if l['loud'] else ''}{'(CHAT) ' if l.get('chat') else ''}{_safe(l['text'], 2000)}"
-                     for l in lines)
+    return "\n".join(f"[{l['s']:.1f}] {'(REPLAYED) ' if l.get('replayed') else ''}{'(LOUD) ' if l['loud'] else ''}"
+                     f"{'(CHAT) ' if l.get('chat') else ''}{_safe(l['text'], 2000)}" for l in lines)
+
+
+REPLAY_SHARE = 0.15       # new: the most replayed parts are the biggest 15% of the bumps in YouTube's graph...
+REPLAY_LIFT = 0.06        # ...each at least this far above the usual level around it...
+REPLAY_MOST = 3           # ...and at most this many stretches, the strongest
+
+
+def replay_peaks(replays) -> list:
+    """New: the most replayed stretches of a video, [(from, to)], from YouTube's "Most replayed" graph
+    ([[from, to, how much]]). The graph always starts high (everyone sees the first seconds) and slopes down as
+    viewers leave, so what counts is a bump above the usual level around it, not the highest point; the very start
+    is left out. Neighbouring parts are joined into one stretch."""
+    pts = sorted(p for p in replays or () if len(p) == 3)
+    if len(pts) < 10:
+        return []
+    vals = np.array([p[2] for p in pts], dtype=float)
+    n = len(vals)
+    k = max(5, n // 8)
+    # the usual level at each point: the middle value of its neighbours, as many on each side (near the ends, fewer),
+    # so the steady slope of viewers leaving is never mistaken for a bump
+    usual = np.array([np.median(vals[i - min(k, i, n - 1 - i): i + min(k, i, n - 1 - i) + 1]) for i in range(n)])
+    lift = vals - usual
+    skip = max(2, n // 30)                       # the opening seconds: watched by everyone, replayed by no one
+    need = max(REPLAY_LIFT, float(np.quantile(lift[skip:], 1 - REPLAY_SHARE)))
+    runs = []
+    for i in range(skip, n):
+        if lift[i] < need:
+            continue
+        s, e = pts[i][0], pts[i][1]
+        if runs and s - runs[-1][1] <= 0.5:
+            runs[-1][1], runs[-1][2] = max(runs[-1][1], e), max(runs[-1][2], lift[i])
+        else:
+            runs.append([s, e, lift[i]])
+    best = sorted(runs, key=lambda r: -r[2])[:REPLAY_MOST]
+    return [(round(s, 2), round(e, 2)) for s, e, _l in sorted(best)]
+
+
+def _replayed(s, e, peaks) -> bool:
+    return any(s < b and e > a for a, b in peaks)
 
 
 def _tidy(c, s, e, game=None):
@@ -195,8 +236,8 @@ def _overlaps(s, e, others):
     return any(min(e, k["end"]) - max(s, k["start"]) > 0.3 * (e - s) for k in others)
 
 
-def make_lines(words, loud=None, chat=None):
-    """Group words into caption-ish lines: [{'s','e','text','loud'}]."""
+def make_lines(words, loud=None, chat=None, peaks=()):
+    """Group words into caption-ish lines: [{'s','e','text','loud'}]. `peaks` are the most replayed stretches."""
     lines, cur = [], []
 
     def flush():
@@ -207,7 +248,7 @@ def make_lines(words, loud=None, chat=None):
                 seg = loud[int(s): int(e) + 1]
                 is_loud = bool(len(seg) and seg.max() > 1.5)
             lines.append({"s": s, "e": e, "text": " ".join(w["w"] for w in cur), "loud": is_loud,
-                          "chat": bool(chat and chat(s, e))})
+                          "chat": bool(chat and chat(s, e)), "replayed": _replayed(s, e, peaks)})
             cur.clear()
 
     for w in words:
@@ -287,23 +328,29 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     return round(max(0.0, s - 0.15), 2), round(min(duration, e + tail), 2)
 
 
-def fallback_by_loudness(db, words, n, max_len, duration):
-    """No AI available: take the loudest stretches that contain speech."""
+def fallback_by_loudness(db, words, n, max_len, duration, peaks=()):
+    """No AI available: the most replayed stretches first (new), then the loudest stretches that contain speech."""
     z = loud_zscore(db)
-    picks, order = [], np.argsort(-z)
-    for sec in order:
-        s = max(0.0, float(sec) - max_len * 0.6)
-        e = min(duration, s + max_len)
-        if any(not (e <= p["start"] or s >= p["end"]) for p in picks):
-            continue
-        if not any(s <= w["s"] <= e for w in words):
-            continue
-        picks.append({"start": s, "end": e, "score": 50, "category": "other", "hook": "WAIT FOR IT",
-                      "title": "Loud moment", "description": "", "hashtags": [], "highlight_words": [],
-                      "reason": "Picked by loudness because the AI was unavailable."})
+    picks = []
+
+    def take(s, e, title, why):
+        s, e = max(0.0, s), min(duration, e)
+        if any(not (e <= p["start"] or s >= p["end"]) for p in picks) or not any(s <= w["s"] <= e for w in words):
+            return
+        picks.append({"start": s, "end": e, "score": 60 if title == "Most replayed" else 50, "category": "other",
+                      "hook": "WAIT FOR IT", "title": title, "description": "", "hashtags": [], "highlight_words": [],
+                      "reason": why})
+
+    for a, b in sorted(peaks, key=lambda p: p[0] - p[1])[:n]:          # longest replayed stretch first
+        mid = (a + b) / 2
+        take(mid - max_len * 0.6, mid + max_len * 0.4, "Most replayed",
+             "Picked from YouTube's Most replayed graph because the AI was unavailable.")
+    for sec in np.argsort(-z):
         if len(picks) >= n:
             break
-    return picks
+        s = max(0.0, float(sec) - max_len * 0.6)
+        take(s, s + max_len, "Loud moment", "Picked by loudness because the AI was unavailable.")
+    return picks[:n]
 
 
 def _game_rules(game):
@@ -315,9 +362,12 @@ def _game_rules(game):
     return GAME_RULES.format(game=_safe(games.name_of(game) or str(game), 40), tags=tags)
 
 
-def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=15, max_len=60, log=print, game=None):
+def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=15, max_len=60, log=print, game=None,
+               replays=()):
+    """`replays` is YouTube's "Most replayed" graph for this part, in its own time ([[from, to, how much]])."""
     z = loud_zscore(db)
-    lines = make_lines(words, z)
+    peaks = replay_peaks(replays)
+    lines = make_lines(words, z, peaks=peaks)
     if not lines:
         return [], {"model": None, "note": "No speech found."}
     found, used_model, tokens = [], None, 0
@@ -343,16 +393,19 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
             log(f"AI window {a:.0f}-{b:.0f}s failed: {e}")
     note = ""
     if not used_model:
-        found = fallback_by_loudness(db, words, max_clips, max_len, duration)
-        note = "The AI was unavailable, so clips were picked by loudness only."
+        found = fallback_by_loudness(db, words, max_clips, max_len, duration, peaks)
+        note = ("The AI was unavailable, so clips were picked from YouTube's Most replayed graph and by loudness."
+                if peaks else "The AI was unavailable, so clips were picked by loudness only.")
     clips = []
-    for c in sorted(found, key=lambda c: -_num(c.get("score"))):
+    # A clip on a most replayed stretch goes first when two clips overlap: viewers have already shown they love it.
+    lift = lambda c: 10 if _replayed(_num(c.get("start")), _num(c.get("end")), peaks) else 0     # noqa: E731
+    for c in sorted(found, key=lambda c: -(_num(c.get("score")) + lift(c))):
         s, e = _snap(c, lines, words, min_len, max_len, duration)
         if e - s < min(min_len, duration) - 1:
             continue
         if _overlaps(s, e, clips):
             continue  # overlaps a better clip
-        clips.append(_tidy(c, s, e, game))
+        clips.append(dict(_tidy(c, s, e, game), **({"replayed": True} if _replayed(s, e, peaks) else {})))
         if len(clips) >= max_clips:
             break
     clips.sort(key=lambda c: c["start"])

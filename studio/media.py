@@ -1,6 +1,7 @@
 """Getting video in: link download, probing, audio extraction, loudness."""
 import contextlib
 import json
+import math
 import re
 import subprocess
 import time
@@ -129,7 +130,22 @@ def info(url: str) -> dict:
         who = i.get("channel") or i.get("creator") or who
     return {"title": i.get("title") or "", "uploader": who,
             "duration": float(i.get("duration") or 0), "is_live": bool(i.get("is_live")),
-            "thumbnail": i.get("thumbnail") or "", "kind": i.get("_type") or "video"}
+            "thumbnail": i.get("thumbnail") or "", "kind": i.get("_type") or "video",
+            "replays": replays_of(i)}
+
+
+def replays_of(i: dict) -> list:
+    """New: YouTube's "Most replayed" graph, where the video has one: [[from, to, how much]], how much from 0 to 1.
+    It shows where viewers went back to watch again, which is where the best moments usually are."""
+    out = []
+    for p in i.get("heatmap") or []:
+        try:
+            s, e, v = float(p["start_time"]), float(p["end_time"]), float(p["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if math.isfinite(s) and math.isfinite(e) and math.isfinite(v) and e > s >= 0:
+            out.append([round(s, 2), round(e, 2), round(min(1.0, max(0.0, v)), 3)])
+    return out[:400]
 
 
 def youtube_words(url: str):
