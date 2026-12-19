@@ -110,7 +110,7 @@ on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first f
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
             "range_start": None, "range_end": None, "captions": True, "mode": "clips",
-            "emoji": False, "zoom": False, "cut_silence": False, "hq": False, "look": "",
+            "emoji": False, "zoom": False, "cut_silence": False, "hq": False, "look": "", "bleep_how": "beep",
             **{k: False for k in polish.EXTRA_KEYS}}
 # The extras a clip can have, each on or off: emoji on key words, a punch-in on big moments, dead air cut out, and
 # top quality (the best download there is, the source's own frame rate, sharper scaling and a finer encode).
@@ -149,6 +149,8 @@ def clean_options(options) -> dict:
             v = v if v in render.LAYOUTS else DEFAULTS["layout"]
         elif k == "look":
             v = v if v in polish.LOOKS else ""
+        elif k == "bleep_how":                   # new: beep, mute, or only star the captions
+            v = v if v in polish.BLEEP_HOW else "beep"
         elif k == "mode":
             if v not in MODES:
                 raise ValueError("Choose what to make: clips, one short, or just the download.")
@@ -173,6 +175,7 @@ def effects_of(options) -> dict:
     """The extras a new clip gets: the ones switched on for its video."""
     out = {k: bool((options or {}).get(k)) for k in EFFECTS}
     out["look"] = (options or {}).get("look") if (options or {}).get("look") in polish.LOOKS else ""
+    out["bleep_how"] = polish.bleep_how(options)
     return out
 
 
@@ -620,6 +623,8 @@ def _changed(job, clip, changes: dict) -> dict:
             new.update(clean_options({k: changes[k]}))
     if "look" in changes:
         new["look"] = changes["look"] if changes["look"] in polish.LOOKS else ""
+    if "bleep_how" in changes:                   # new: how swearing is hidden
+        new["bleep_how"] = polish.bleep_how(changes)
     if changes.get("caption_reset"):
         new.update(edited_words=None, edited_span=None)
     elif changes.get("caption_words") is not None:

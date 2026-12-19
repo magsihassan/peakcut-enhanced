@@ -1149,8 +1149,9 @@ def _extras(src, clip, start, end, shown, speech, hook_y=300, cap_y=1380) -> dic
     if clip.get("react"):
         words = polish.mark_loud(words, levels)
     beeps = []
+    how = polish.bleep_how(clip)                 # new: beep over it, mute it, or only star the captions
     if clip.get("bleep"):
-        for w in said:
+        for w in said if how != "text" else ():
             if polish.is_swear(w["w"]):
                 beeps.append((w["s"] - 0.03, w["e"] + 0.03))
         words = [dict(w, w=polish.masked(w["w"])) if polish.is_swear(w["w"]) else w for w in words]
@@ -1209,8 +1210,9 @@ def _extras(src, clip, start, end, shown, speech, hook_y=300, cap_y=1380) -> dic
             fx["mutes"].append((round(t, 3), round(t + b - a, 3)))
     if fx.get("pops"):
         fx["sounds"]["pops"] = fx["pops"]
-    if fx["mutes"]:
+    if fx["mutes"] and how == "beep":
         fx["sounds"]["beeps"] = fx["mutes"]
+    fx["mute_soft"] = how == "mute"              # no beep to cover the cut: the sound fades out and in instead
     placed = [(float(m["t"]), m["file"], float(m.get("v", 1.0))) for m in clip.get("sound_files") or []
               if 0 <= float(m["t"]) < tl.dur]
     if placed:                                    # new: sound effects put on the clip by hand, at their place in it
@@ -1359,7 +1361,9 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         base_track = bool(rest) and polish.fx_track(work / "fxbase.wav", fx["dur"], **rest)
         base_audio = ["-map", "[ab]", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", f"{name}.base.m4a"]
     chain = []
-    if fx.get("mutes"):
+    if fx.get("mutes") and fx.get("mute_soft"):
+        chain.append(polish.mute_filter(fx["mutes"]))
+    elif fx.get("mutes"):
         chain.append("volume=volume=0:enable='" + "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in fx["mutes"]) + "'")
     if fx.get("clean"):
         chain.append(polish.VOICE_CLEAN)

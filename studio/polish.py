@@ -318,6 +318,24 @@ SWEAR_START = ("cunt", "asshole", "dick", "pussy", "bastard", "faggot", "fag", "
 SWEAR_NOT = ("dickens", "cockpit", "cocktail", "cockroach", "scunthorpe", "fagioli")
 
 
+# new: what happens to the sound of a sworn word. The captions always show it starred (f***).
+BLEEP_HOW = {"beep": "Beep over it", "mute": "Mute it (silence)", "text": "Leave the sound (captions only)"}
+MUTE_FADE = 0.02          # seconds the sound takes to fade out and back in around a muted word, so it doesn't click
+
+
+def bleep_how(clip) -> str:
+    """How a clip hides its swearing: "beep" (the way it always was), "mute" or "text"."""
+    v = (clip or {}).get("bleep_how")
+    return v if v in BLEEP_HOW else "beep"
+
+
+def mute_filter(spans) -> str:
+    """The sound silent over each (start, end), fading out and back in quickly instead of cutting, so no click.
+    The sound is cut into small frames first, so the fade is smooth."""
+    terms = "*".join(f"clip((abs(t-{(a + b) / 2:.3f})-{(b - a) / 2:.3f})/{MUTE_FADE},0,1)" for a, b in spans)
+    return f"asetnsamples=n=128:p=0,volume=volume='{terms}':eval=frame"
+
+
 def is_swear(word: str) -> bool:
     k = re.sub(r"[^a-z]", "", str(word).lower())
     if not k or any(k.startswith(x) for x in SWEAR_NOT):

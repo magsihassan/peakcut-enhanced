@@ -138,6 +138,36 @@ try:
     check("...it opens on the teaser", fx["tl"].segs[0][4], "teaser")
     check("...it bleeps, and the captions are starred", ("F******" in (Path(work) / "out" / "all.ass").read_text(encoding="utf-8"),
                                                        bool(fx["mutes"])), (True, True))
+    # ---- new: three ways to hide swearing; the captions are starred in all of them
+    check("swearing is beeped unless asked otherwise", (jobs.DEFAULTS["bleep_how"], polish.bleep_how({}),
+          polish.bleep_how({"bleep_how": "nonsense"})), ("beep", "beep", "beep"))
+    check("the choice is kept from the options, and nonsense is turned back into a beep",
+          (jobs.clean_options({"bleep_how": "mute"})["bleep_how"], jobs.clean_options({"bleep_how": "x"})["bleep_how"],
+           jobs.effects_of({"bleep": True, "bleep_how": "text"})["bleep_how"]), ("mute", "beep", "text"))
+    check("...and changed in a clip's editor", jobs._changed({"user": "u_t", "width": 1280, "height": 720},
+          {"id": "c1", "start": 0, "end": 10}, {"bleep_how": "mute"})["bleep_how"], "mute")
+    check("a muted word fades out and back in, with no click", polish.mute_filter([(1.0, 1.5)]),
+          "asetnsamples=n=128:p=0,volume=volume='clip((abs(t-1.250)-0.250)/0.02,0,1)':eval=frame")
+    swore = (6.67, 6.93)                         # inside the sworn word, clear of the bang that follows it
+    near = (6.12, 6.38)                          # talking just before it
+    heard = {}
+    for how in ("beep", "mute", "text"):
+        render.render_clip(src, Path(work) / "out", f"sw-{how}", {"start": 0, "end": 10, "hook": "x", "layout": "crop",
+                           "bleep": True, "bleep_how": how}, WORDS, 1280, 720)
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(Path(work) / "out" / f"sw-{how}.mp4"), "-ac", "1", "-ar", "8000",
+                              "-f", "s16le", "-"], capture_output=True).stdout
+        a = np.frombuffer(raw, dtype=np.int16).astype(float) / 32768
+        part = lambda r: a[int(r[0] * 8000): int(r[1] * 8000)]                       # noqa: E731
+        spec = np.abs(np.fft.rfft(part(swore)))
+        heard[how] = (float(np.sqrt(np.mean(part(swore) ** 2))), float(np.sqrt(np.mean(part(near) ** 2))),
+                      float(np.fft.rfftfreq(len(part(swore)), 1 / 8000)[int(np.argmax(spec))]),
+                      "F******" in (Path(work) / "out" / f"sw-{how}.ass").read_text(encoding="utf-8").replace("f******", "F******"))
+    check("beep: a beep where the word was", (round(heard["beep"][2] / 50) * 50, heard["beep"][0] > 0.05), (1000, True))
+    check("mute: silence where the word was, the talking around it untouched",
+          (heard["mute"][0] < heard["mute"][1] * 0.05, heard["mute"][1] > 0.05), (True, True))
+    check("captions only: the word is heard as it was", (round(heard["text"][2] / 20) * 20, heard["text"][0] > heard["text"][1] * 0.5),
+          (440, True))
+    check("...and the captions are starred in all three", [heard[k][3] for k in ("beep", "mute", "text")], [True] * 3)
     check("...with the progress bar, the callout and the end card drawn",
           all(x in (Path(work) / "out" / "all.ass").read_text(encoding="utf-8") for x in ("\\clip(0,0,0,12)", "WAIT FOR IT", "FOLLOW FOR MORE")), True)
     a_streams = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name", "-of", "csv=p=0",

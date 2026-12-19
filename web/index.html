@@ -582,6 +582,7 @@ img.av{object-fit:cover}
 .pro-n.on,.pro-g:has(input:checked) .pro-n{background:var(--brand-soft);color:var(--brand-deep)}
 .pro-car{width:16px;height:16px;color:var(--faint);transition:transform .15s ease}
 .pro-g[open] .pro-car{transform:rotate(180deg)}
+.bleep-how{margin:-2px 0 2px 50px}
 .pro-body{display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px}
 .pro-g label.sw{font-weight:500;align-items:flex-start}
 .pro-g:has(select) .pro-n{background:var(--brand-soft);color:var(--brand-deep)}
@@ -1672,23 +1673,27 @@ const PRO = [
   {g: "Text", items: [["emoji", "Emoji on key words"], ["react", "Captions react to the voice", "shouted words bigger, red, shaking"],
     ["callouts", "Callouts", "WAIT FOR IT, LOOK, with an arrow"], ["stickers", "Reaction stickers", "LOL, NO WAY, SHEESH… with a pop", "stickers"]]},
   {g: "Sound", items: [["sfx", "Sound effects", "whoosh on cuts, boom on hits, a riser"], ["clean_audio", "Clean up the voice", "less hiss, voice above the game"],
-    ["bleep", "Bleep swearing", "and f*** in the captions"]]},
+    ["bleep", "Censor swearing", "f*** in the captions, and a beep, silence or nothing over the word", "bleephow"]]},
   {g: "Structure", items: [["cut_silence", "Cut out dead air"], ["cold_open", "Cold open", "the best line first, then from the start"],
     ["loop", "Seamless loop", "the end flows into the start"], ["progress", "Progress bar"], ["endcard", "End card", "FOLLOW FOR MORE"]]},
 ];
 const LOOKS = {"": "As it is", vibrant: "Vibrant", cinematic: "Cinematic", auto: "Auto fix (dark streams)"};
+/* new: what happens to the sound of a sworn word (the captions are always starred) */
+const BLEEP_HOW = {beep: "Beep over the word", mute: "Mute the word (silence, no beep)", text: "Leave the sound (captions only)"};
+const bleepHow = (c, attr) => `<label class="f bleep-how"${c.bleep ? "" : " hidden"}>The sound of the word<select ${attr("bleep_how")}>${opts(BLEEP_HOW, BLEEP_HOW[c.bleep_how] ? c.bleep_how : "beep")}</select></label>`;
 function proSwitches(c, attr) {
   const on = gr => gr.items.filter(([k]) => c[k]).length;
   return `<div class="pro-groups">${PRO.map(gr => `<details class="pro-g"><summary><span class="pro-h">${gr.g}${gr.items.filter(x => x[3]).map(x => newTag(x[3])).join("")}</span>
       <span class="pro-n" data-pro-n>${on(gr) ? on(gr) + " on" : "Off"}</span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
     <div class="pro-body">${gr.items.map(([k, label, note, nk]) =>
-    `<label class="sw"${nk ? ` data-newk="${nk}"` : ""}><input type="checkbox" ${attr(k)} ${c[k] ? "checked" : ""}><span>${label}${nk ? newTag(nk) : ""}${note ? `<small>${note}</small>` : ""}${k === "cut_silence" && c.cut_silence && c.cut ? `<small>${c.cut} s cut last time</small>` : ""}</span></label>`).join("")}</div></details>`).join("")}
-    <details class="pro-g"><summary><span class="pro-h">Colour</span><span class="pro-n" data-pro-n>${esc(c.look ? LOOKS[c.look] || "Off" : "As it is")}</span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
+    `<label class="sw"${nk ? ` data-newk="${nk}"` : ""}><input type="checkbox" ${attr(k)} ${c[k] ? "checked" : ""}><span>${label}${nk ? newTag(nk) : ""}${note ? `<small>${note}</small>` : ""}${k === "cut_silence" && c.cut_silence && c.cut ? `<small>${c.cut} s cut last time</small>` : ""}</span></label>${k === "bleep" ? bleepHow(c, attr) : ""}`).join("")}</div></details>`).join("")}
+    <details class="pro-g pro-colour"><summary><span class="pro-h">Colour</span><span class="pro-n" data-pro-n>${esc(c.look ? LOOKS[c.look] || "Off" : "As it is")}</span>${ic("caret").replace("<svg", '<svg class="pro-car"')}</summary>
       <div class="pro-body"><label class="f">Look<select ${attr("look")}>${opts(LOOKS, c.look || "")}</select></label></div></details></div>`;
 }
 document.addEventListener("change", e => {          // keep each folded group's summary true to what is in it
   const g = e.target.closest?.(".pro-g"); if (!g) return;
-  const n = g.querySelector("[data-pro-n]"), sel = g.querySelector("select");
+  if (e.target.matches?.('[data-o="bleep"],[data-f="bleep"]')) g.querySelector(".bleep-how").hidden = !e.target.checked;
+  const n = g.querySelector("[data-pro-n]"), sel = g.classList.contains("pro-colour") ? g.querySelector("select") : null;
   if (sel) { n.textContent = LOOKS[sel.value] || "As it is"; }
   else { const k = g.querySelectorAll("input:checked").length; n.textContent = k ? k + " on" : "Off"; }
   n.classList.toggle("on", sel ? !!sel.value : g.querySelectorAll("input:checked").length > 0);

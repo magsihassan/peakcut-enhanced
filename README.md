@@ -109,7 +109,9 @@ tag until you first use them.
 - emoji on key words, a quick zoom on the loudest moments, and cutting out dead air
 - hiding jump cuts, slow motion on the big moment, and shake and flash on impact
 - captions that react to the voice, and callouts like WAIT FOR IT
-- built-in sound effects, voice clean-up and bleeped swearing
+- built-in sound effects and voice clean-up
+- censored swearing: always starred in the captions (f***), and you choose what happens to the sound: a beep over
+  the word, silence, or nothing (captions only)
 - a cold open (the best line first, which you can move on the Trim strip)
 - a seamless loop, a progress bar, an end card, and a colour look (Vibrant, Cinematic, Auto fix)
 
